@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图解面试题</title>
+<meta name="description" content="算法、前端、Java 面试题的动画讲解，打开网页就能播放。">
+<!-- 本文件由 scripts/build-index.mjs 生成，不要手改 -->
+<style>
+:root {
+  --paper: #f6f3ea;
+  --grid: rgba(40, 70, 120, .10);
+  --ink: #1b2233;
+  --dim: #6d7486;
+  --line: #d9d3c4;
+  --hi: #ffd84d;
+  --blue: #2c4f8f;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+.hero {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1.5px, transparent 1.5px),
+                    linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px);
+  background-size: 44px 44px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+.hero .wrap { padding-top: clamp(48px, 9vw, 104px); padding-bottom: clamp(32px, 5vw, 56px); }
+h1 {
+  margin: 0; font: 900 clamp(44px, 8vw, 92px)/1.05 var(--serif); letter-spacing: .02em;
+}
+h1 mark {
+  background: linear-gradient(transparent 58%, var(--hi) 58%, var(--hi) 92%, transparent 92%);
+  color: inherit; padding: 0 .06em;
+}
+.lead { margin: 20px 0 0; max-width: 34em; font-size: clamp(16px, 1.8vw, 19px); color: #3a4256; }
+
+.bar {
+  position: sticky; top: 0; z-index: 3; background: rgba(246, 243, 234, .94);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.bar nav { display: flex; gap: 4px 20px; flex-wrap: wrap; }
+.bar nav a { font-weight: 700; padding: 4px 0; }
+.bar nav a span { margin-left: 5px; color: var(--dim); font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bar nav a:hover { color: var(--blue); }
+.search { margin-left: auto; position: relative; }
+.search input {
+  width: min(260px, 70vw); font: inherit; font-size: 15px; color: var(--ink);
+  background: #fff; border: 1.5px solid var(--ink); border-radius: 3px; padding: 6px 10px;
+}
+.search input::placeholder { color: #9a9fae; }
+
+section { padding: 44px 0 8px; }
+.sec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1.5px solid var(--ink); padding-bottom: 10px; }
+.sec-head h2 { margin: 0; font: 900 30px/1.2 var(--serif); }
+.sec-head p { margin: 0; color: var(--dim); font-size: 14px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 36px; }
+.list li { border-bottom: 1px solid var(--line); }
+.list a { display: grid; grid-template-columns: 3.6em 1fr; gap: 12px; padding: 13px 0 12px; }
+.no { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.name {
+  font-weight: 700; font-size: 17px;
+  background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 88% / 0 42%;
+  transition: background-size .22s ease-out;
+}
+.list a:hover .name, .list a:focus-visible .name { background-size: 100% 42%; }
+.tag { display: block; color: var(--dim); font-size: 14px; margin-top: 2px; }
+.list li[hidden], section[hidden] { display: none; }
+
+.empty { display: none; padding: 48px 0; color: var(--dim); }
+.empty.show { display: block; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+footer .wrap { padding-top: 20px; padding-bottom: 36px; }
+
+@media (max-width: 560px) {
+  .wrap { padding: 0 18px; }
+  .search { margin-left: 0; width: 100%; }
+  .search input { width: 100%; }
+  .list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .name { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>图解<mark>面试题</mark></h1>
+    <p class="lead">110 道题，每道题是一段动画讲解，打开网页就能播放。从算法题到 Java、前端原理，看清每一步是怎么跑的。</p>
+  </div>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <nav>
+      <a href="#algorithm">算法<span>89</span></a>
+      <a href="#frontend">前端<span>7</span></a>
+      <a href="#java">Java 原理<span>9</span></a>
+      <a href="#java-bagu">Java 八股<span>5</span></a>
+    </nav>
+    <label class="search">
+      <input id="q" type="search" placeholder="搜索题号或关键词" autocomplete="off" aria-label="搜索题号或关键词">
+    </label>
+  </div>
+</div>
+<main class="wrap">
+
+  <section id="algorithm">
+    <header class="sec-head">
+      <h2>算法</h2>
+      <p>LeetCode Hot 100 和笔试题，共 89 个</p>
+    </header>
+    <ol class="list">
+      <li data-q="2 两数相加 一位一位加，带上进位">
+        <a href="algorithm/002-%E4%B8%A4%E6%95%B0%E7%9B%B8%E5%8A%A0.html">
+          <span class="no">2</span>
+          <span class="txt"><span class="name">两数相加</span><span class="tag">一位一位加，带上进位</span></span>
+        </a>
+      </li>
+      <li data-q="3 无重复字符的最长子串 右边扩，重复了左边缩">
+        <a href="algorithm/003-%E6%97%A0%E9%87%8D%E5%A4%8D%E5%AD%97%E7%AC%A6%E7%9A%84%E6%9C%80%E9%95%BF%E5%AD%90%E4%B8%B2.html">
+          <span class="no">3</span>
+          <span class="txt"><span class="name">无重复字符的最长子串</span><span class="tag">右边扩，重复了左边缩</span></span>
+        </a>
+      </li>
+      <li data-q="4 寻找两个正序数组的中位数 短数组上二分切口">
+        <a href="algorithm/004-%E5%AF%BB%E6%89%BE%E4%B8%A4%E4%B8%AA%E6%AD%A3%E5%BA%8F%E6%95%B0%E7%BB%84%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0.html">
+          <span class="no">4</span>
+          <span class="txt"><span class="name">寻找两个正序数组的中位数</span><span class="tag">短数组上二分切口</span></span>
+        </a>
+      </li>
+      <li data-q="5 最长回文子串 中心扩展：站在中间往外扩">
+        <a href="algorithm/005-%E6%9C%80%E9%95%BF%E5%9B%9E%E6%96%87%E5%AD%90%E4%B8%B2.html">
+          <span class="no">5</span>
+          <span class="txt"><span class="name">最长回文子串</span><span class="tag">中心扩展：站在中间往外扩</span></span>
+        </a>
+      </li>
+      <li data-q="11 盛最多水的容器 谁短，移谁">
+        <a href="algorithm/011-%E7%9B%9B%E6%9C%80%E5%A4%9A%E6%B0%B4%E7%9A%84%E5%AE%B9%E5%99%A8.html">
+          <span class="no">11</span>
+          <span class="txt"><span class="name">盛最多水的容器</span><span class="tag">谁短，移谁</span></span>
+        </a>
+      </li>
+      <li data-q="15 三数之和 排序，定一个，两头夹">
+        <a href="algorithm/015-%E4%B8%89%E6%95%B0%E4%B9%8B%E5%92%8C.html">
+          <span class="no">15</span>
+          <span class="txt"><span class="name">三数之和</span><span class="tag">排序，定一个，两头夹</span></span>
+        </a>
+      </li>
+      <li data-q="17 电话号码的字母组合 一个数字一层，挑完退回来换">
+        <a href="algorithm/017-%E7%94%B5%E8%AF%9D%E5%8F%B7%E7%A0%81%E7%9A%84%E5%AD%97%E6%AF%8D%E7%BB%84%E5%90%88.html">
+          <span class="no">17</span>
+          <span class="txt"><span class="name">电话号码的字母组合</span><span class="tag">一个数字一层，挑完退回来换</span></span>
+        </a>
+      </li>
+      <li data-q="19 删除链表的倒数第 n 个结点 隔 n 格的尺子">
+        <a href="algorithm/019-%E5%88%A0%E9%99%A4%E9%93%BE%E8%A1%A8%E7%9A%84%E5%80%92%E6%95%B0%E7%AC%ACN%E4%B8%AA%E7%BB%93%E7%82%B9.html">
+          <span class="no">19</span>
+          <span class="txt"><span class="name">删除链表的倒数第 N 个结点</span><span class="tag">隔 n 格的尺子</span></span>
+        </a>
+      </li>
+      <li data-q="22 括号生成 左括号有剩就放，右括号比左少才放">
+        <a href="algorithm/022-%E6%8B%AC%E5%8F%B7%E7%94%9F%E6%88%90.html">
+          <span class="no">22</span>
+          <span class="txt"><span class="name">括号生成</span><span class="tag">左括号有剩就放，右括号比左少才放</span></span>
+        </a>
+      </li>
+      <li data-q="23 合并 k 个升序链表 两两合并，像淘汰赛">
+        <a href="algorithm/023-%E5%90%88%E5%B9%B6K%E4%B8%AA%E5%8D%87%E5%BA%8F%E9%93%BE%E8%A1%A8.html">
+          <span class="no">23</span>
+          <span class="txt"><span class="name">合并 K 个升序链表</span><span class="tag">两两合并，像淘汰赛</span></span>
+        </a>
+      </li>
+      <li data-q="24 两两交换链表中的节点 改三根 next">
+        <a href="algorithm/024-%E4%B8%A4%E4%B8%A4%E4%BA%A4%E6%8D%A2%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E8%8A%82%E7%82%B9.html">
+          <span class="no">24</span>
+          <span class="txt"><span class="name">两两交换链表中的节点</span><span class="tag">改三根 next</span></span>
+        </a>
+      </li>
+      <li data-q="25 k 个一组翻转链表 数够 k 个，翻过来，接回去">
+        <a href="algorithm/025-K%E4%B8%AA%E4%B8%80%E7%BB%84%E7%BF%BB%E8%BD%AC%E9%93%BE%E8%A1%A8.html">
+          <span class="no">25</span>
+          <span class="txt"><span class="name">K 个一组翻转链表</span><span class="tag">数够 k 个，翻过来，接回去</span></span>
+        </a>
+      </li>
+      <li data-q="33 搜索旋转排序数组 切中间，总有一半有序">
+        <a href="algorithm/033-%E6%90%9C%E7%B4%A2%E6%97%8B%E8%BD%AC%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84.html">
+          <span class="no">33</span>
+          <span class="txt"><span class="name">搜索旋转排序数组</span><span class="tag">切中间，总有一半有序</span></span>
+        </a>
+      </li>
+      <li data-q="34 查找元素的第一个和最后一个位置 找到先记下，再往边上缩">
+        <a href="algorithm/034-%E5%9C%A8%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E6%9F%A5%E6%89%BE%E5%85%83%E7%B4%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%92%8C%E6%9C%80%E5%90%8E%E4%B8%80%E4%B8%AA%E4%BD%8D%E7%BD%AE.html">
+          <span class="no">34</span>
+          <span class="txt"><span class="name">查找元素的第一个和最后一个位置</span><span class="tag">找到先记下，再往边上缩</span></span>
+        </a>
+      </li>
+      <li data-q="39 组合总和 从 start 往后选">
+        <a href="algorithm/039-%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C.html">
+          <span class="no">39</span>
+          <span class="txt"><span class="name">组合总和</span><span class="tag">从 start 往后选</span></span>
+        </a>
+      </li>
+      <li data-q="41 缺失的第一个正数 每个数回到自己的座位">
+        <a href="algorithm/041-%E7%BC%BA%E5%A4%B1%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%AD%A3%E6%95%B0.html">
+          <span class="no">41</span>
+          <span class="txt"><span class="name">缺失的第一个正数</span><span class="tag">每个数回到自己的座位</span></span>
+        </a>
+      </li>
+      <li data-q="42 接雨水 水位由短板决定">
+        <a href="algorithm/042-%E6%8E%A5%E9%9B%A8%E6%B0%B4.html">
+          <span class="no">42</span>
+          <span class="txt"><span class="name">接雨水</span><span class="tag">水位由短板决定</span></span>
+        </a>
+      </li>
+      <li data-q="45 跳跃游戏 ii 贪心：走到边界才跳">
+        <a href="algorithm/045-%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8FII.html">
+          <span class="no">45</span>
+          <span class="txt"><span class="name">跳跃游戏 II</span><span class="tag">贪心：走到边界才跳</span></span>
+        </a>
+      </li>
+      <li data-q="46 全排列 一位一位填，填完退回来换">
+        <a href="algorithm/046-%E5%85%A8%E6%8E%92%E5%88%97.html">
+          <span class="no">46</span>
+          <span class="txt"><span class="name">全排列</span><span class="tag">一位一位填，填完退回来换</span></span>
+        </a>
+      </li>
+      <li data-q="48 旋转图像 转置 + 每行翻转">
+        <a href="algorithm/048-%E6%97%8B%E8%BD%AC%E5%9B%BE%E5%83%8F.html">
+          <span class="no">48</span>
+          <span class="txt"><span class="name">旋转图像</span><span class="tag">转置 + 每行翻转</span></span>
+        </a>
+      </li>
+      <li data-q="51 n 皇后 每行放一个，列和斜线都没人才放">
+        <a href="algorithm/051-N%E7%9A%87%E5%90%8E.html">
+          <span class="no">51</span>
+          <span class="txt"><span class="name">N 皇后</span><span class="tag">每行放一个，列和斜线都没人才放</span></span>
+        </a>
+      </li>
+      <li data-q="53 最大子数组和 前面是负数，就扔掉重来">
+        <a href="algorithm/053-%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84%E5%92%8C.html">
+          <span class="no">53</span>
+          <span class="txt"><span class="name">最大子数组和</span><span class="tag">前面是负数，就扔掉重来</span></span>
+        </a>
+      </li>
+      <li data-q="54 螺旋矩阵 四个边界">
+        <a href="algorithm/054-%E8%9E%BA%E6%97%8B%E7%9F%A9%E9%98%B5.html">
+          <span class="no">54</span>
+          <span class="txt"><span class="name">螺旋矩阵</span><span class="tag">四个边界</span></span>
+        </a>
+      </li>
+      <li data-q="55 跳跃游戏 贪心：只问最远到哪">
+        <a href="algorithm/055-%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8F.html">
+          <span class="no">55</span>
+          <span class="txt"><span class="name">跳跃游戏</span><span class="tag">贪心：只问最远到哪</span></span>
+        </a>
+      </li>
+      <li data-q="56 合并区间 先排序，接得上就合并">
+        <a href="algorithm/056-%E5%90%88%E5%B9%B6%E5%8C%BA%E9%97%B4.html">
+          <span class="no">56</span>
+          <span class="txt"><span class="name">合并区间</span><span class="tag">先排序，接得上就合并</span></span>
+        </a>
+      </li>
+      <li data-q="62 不同路径 上面加左边，一格一格填">
+        <a href="algorithm/062-%E4%B8%8D%E5%90%8C%E8%B7%AF%E5%BE%84.html">
+          <span class="no">62</span>
+          <span class="txt"><span class="name">不同路径</span><span class="tag">上面加左边，一格一格填</span></span>
+        </a>
+      </li>
+      <li data-q="64 最小路径和 上面和左边，取小的加自己">
+        <a href="algorithm/064-%E6%9C%80%E5%B0%8F%E8%B7%AF%E5%BE%84%E5%92%8C.html">
+          <span class="no">64</span>
+          <span class="txt"><span class="name">最小路径和</span><span class="tag">上面和左边，取小的加自己</span></span>
+        </a>
+      </li>
+      <li data-q="70 爬楼梯 看最后一步，前两阶相加">
+        <a href="algorithm/070-%E7%88%AC%E6%A5%BC%E6%A2%AF.html">
+          <span class="no">70</span>
+          <span class="txt"><span class="name">爬楼梯</span><span class="tag">看最后一步，前两阶相加</span></span>
+        </a>
+      </li>
+      <li data-q="72 编辑距离 相同抄左上，不同三选一加一">
+        <a href="algorithm/072-%E7%BC%96%E8%BE%91%E8%B7%9D%E7%A6%BB.html">
+          <span class="no">72</span>
+          <span class="txt"><span class="name">编辑距离</span><span class="tag">相同抄左上，不同三选一加一</span></span>
+        </a>
+      </li>
+      <li data-q="73 矩阵置零 先记下来，再统一改">
+        <a href="algorithm/073-%E7%9F%A9%E9%98%B5%E7%BD%AE%E9%9B%B6.html">
+          <span class="no">73</span>
+          <span class="txt"><span class="name">矩阵置零</span><span class="tag">先记下来，再统一改</span></span>
+        </a>
+      </li>
+      <li data-q="74 搜索二维矩阵 拉直了二分">
+        <a href="algorithm/074-%E6%90%9C%E7%B4%A2%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5.html">
+          <span class="no">74</span>
+          <span class="txt"><span class="name">搜索二维矩阵</span><span class="tag">拉直了二分</span></span>
+        </a>
+      </li>
+      <li data-q="75 颜色分类 0 扔左边，2 扔右边">
+        <a href="algorithm/075-%E9%A2%9C%E8%89%B2%E5%88%86%E7%B1%BB.html">
+          <span class="no">75</span>
+          <span class="txt"><span class="name">颜色分类</span><span class="tag">0 扔左边，2 扔右边</span></span>
+        </a>
+      </li>
+      <li data-q="76 最小覆盖子串 右边扩到盖住，左边缩到缺了">
+        <a href="algorithm/076-%E6%9C%80%E5%B0%8F%E8%A6%86%E7%9B%96%E5%AD%90%E4%B8%B2.html">
+          <span class="no">76</span>
+          <span class="txt"><span class="name">最小覆盖子串</span><span class="tag">右边扩到盖住，左边缩到缺了</span></span>
+        </a>
+      </li>
+      <li data-q="78 子集 来一个数，抄一份，加上它">
+        <a href="algorithm/078-%E5%AD%90%E9%9B%86.html">
+          <span class="no">78</span>
+          <span class="txt"><span class="name">子集</span><span class="tag">来一个数，抄一份，加上它</span></span>
+        </a>
+      </li>
+      <li data-q="79 单词搜索 对上就走，不通就退">
+        <a href="algorithm/079-%E5%8D%95%E8%AF%8D%E6%90%9C%E7%B4%A2.html">
+          <span class="no">79</span>
+          <span class="txt"><span class="name">单词搜索</span><span class="tag">对上就走，不通就退</span></span>
+        </a>
+      </li>
+      <li data-q="94 二叉树的中序遍历 往左压到底，弹出再向右">
+        <a href="algorithm/094-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86.html">
+          <span class="no">94</span>
+          <span class="txt"><span class="name">二叉树的中序遍历</span><span class="tag">往左压到底，弹出再向右</span></span>
+        </a>
+      </li>
+      <li data-q="98 验证二叉搜索树 带着上下限往下走">
+        <a href="algorithm/098-%E9%AA%8C%E8%AF%81%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91.html">
+          <span class="no">98</span>
+          <span class="txt"><span class="name">验证二叉搜索树</span><span class="tag">带着上下限往下走</span></span>
+        </a>
+      </li>
+      <li data-q="101 对称二叉树 外侧对外侧，内侧对内侧">
+        <a href="algorithm/101-%E5%AF%B9%E7%A7%B0%E4%BA%8C%E5%8F%89%E6%A0%91.html">
+          <span class="no">101</span>
+          <span class="txt"><span class="name">对称二叉树</span><span class="tag">外侧对外侧，内侧对内侧</span></span>
+        </a>
+      </li>
+      <li data-q="102 二叉树的层序遍历 先数 size 再取一层">
+        <a href="algorithm/102-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86.html">
+          <span class="no">102</span>
+          <span class="txt"><span class="name">二叉树的层序遍历</span><span class="tag">先数 size 再取一层</span></span>
+        </a>
+      </li>
+      <li data-q="104 二叉树的最大深度 问孩子，取大的加一">
+        <a href="algorithm/104-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E5%A4%A7%E6%B7%B1%E5%BA%A6.html">
+          <span class="no">104</span>
+          <span class="txt"><span class="name">二叉树的最大深度</span><span class="tag">问孩子，取大的加一</span></span>
+        </a>
+      </li>
+      <li data-q="105 从前序与中序遍历序列构造二叉树 前序取根，中序分左右">
+        <a href="algorithm/105-%E4%BB%8E%E5%89%8D%E5%BA%8F%E4%B8%8E%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86%E5%BA%8F%E5%88%97%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91.html">
+          <span class="no">105</span>
+          <span class="txt"><span class="name">从前序与中序遍历序列构造二叉树</span><span class="tag">前序取根，中序分左右</span></span>
+        </a>
+      </li>
+      <li data-q="108 将有序数组转换为二叉搜索树 取中间当根">
+        <a href="algorithm/108-%E5%B0%86%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E8%BD%AC%E6%8D%A2%E4%B8%BA%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91.html">
+          <span class="no">108</span>
+          <span class="txt"><span class="name">将有序数组转换为二叉搜索树</span><span class="tag">取中间当根</span></span>
+        </a>
+      </li>
+      <li data-q="114 二叉树展开为链表 挂右挪左">
+        <a href="algorithm/114-%E4%BA%8C%E5%8F%89%E6%A0%91%E5%B1%95%E5%BC%80%E4%B8%BA%E9%93%BE%E8%A1%A8.html">
+          <span class="no">114</span>
+          <span class="txt"><span class="name">二叉树展开为链表</span><span class="tag">挂右挪左</span></span>
+        </a>
+      </li>
+      <li data-q="118 杨辉三角 两头放 1，中间肩上相加">
+        <a href="algorithm/118-%E6%9D%A8%E8%BE%89%E4%B8%89%E8%A7%92.html">
+          <span class="no">118</span>
+          <span class="txt"><span class="name">杨辉三角</span><span class="tag">两头放 1，中间肩上相加</span></span>
+        </a>
+      </li>
+      <li data-q="121 买卖股票的最佳时机 记着之前的最低价">
+        <a href="algorithm/121-%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA.html">
+          <span class="no">121</span>
+          <span class="txt"><span class="name">买卖股票的最佳时机</span><span class="tag">记着之前的最低价</span></span>
+        </a>
+      </li>
+      <li data-q="124 二叉树中的最大路径和 每个点当拐点，往上只交一边">
+        <a href="algorithm/124-%E4%BA%8C%E5%8F%89%E6%A0%91%E4%B8%AD%E7%9A%84%E6%9C%80%E5%A4%A7%E8%B7%AF%E5%BE%84%E5%92%8C.html">
+          <span class="no">124</span>
+          <span class="txt"><span class="name">二叉树中的最大路径和</span><span class="tag">每个点当拐点，往上只交一边</span></span>
+        </a>
+      </li>
+      <li data-q="128 最长连续序列 只从起点数">
+        <a href="algorithm/128-%E6%9C%80%E9%95%BF%E8%BF%9E%E7%BB%AD%E5%BA%8F%E5%88%97.html">
+          <span class="no">128</span>
+          <span class="txt"><span class="name">最长连续序列</span><span class="tag">只从起点数</span></span>
+        </a>
+      </li>
+      <li data-q="131 分割回文串 是回文才切，回来就撤销">
+        <a href="algorithm/131-%E5%88%86%E5%89%B2%E5%9B%9E%E6%96%87%E4%B8%B2.html">
+          <span class="no">131</span>
+          <span class="txt"><span class="name">分割回文串</span><span class="tag">是回文才切，回来就撤销</span></span>
+        </a>
+      </li>
+      <li data-q="136 只出现一次的数字 成对抵消，剩下的就是它">
+        <a href="algorithm/136-%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97.html">
+          <span class="no">136</span>
+          <span class="txt"><span class="name">只出现一次的数字</span><span class="tag">成对抵消，剩下的就是它</span></span>
+        </a>
+      </li>
+      <li data-q="138 随机链表的复制 先造节点，再接指针">
+        <a href="algorithm/138-%E9%9A%8F%E6%9C%BA%E9%93%BE%E8%A1%A8%E7%9A%84%E5%A4%8D%E5%88%B6.html">
+          <span class="no">138</span>
+          <span class="txt"><span class="name">随机链表的复制</span><span class="tag">先造节点，再接指针</span></span>
+        </a>
+      </li>
+      <li data-q="139 单词拆分 从能到的切口往后接词">
+        <a href="algorithm/139-%E5%8D%95%E8%AF%8D%E6%8B%86%E5%88%86.html">
+          <span class="no">139</span>
+          <span class="txt"><span class="name">单词拆分</span><span class="tag">从能到的切口往后接词</span></span>
+        </a>
+      </li>
+      <li data-q="142 环形链表 ii 快慢相遇，同步到入口">
+        <a href="algorithm/142-%E7%8E%AF%E5%BD%A2%E9%93%BE%E8%A1%A8II.html">
+          <span class="no">142</span>
+          <span class="txt"><span class="name">环形链表 II</span><span class="tag">快慢相遇，同步到入口</span></span>
+        </a>
+      </li>
+      <li data-q="146 lru 缓存 用过就挪到最后，满了踢最前">
+        <a href="algorithm/146-LRU%E7%BC%93%E5%AD%98.html">
+          <span class="no">146</span>
+          <span class="txt"><span class="name">LRU 缓存</span><span class="tag">用过就挪到最后，满了踢最前</span></span>
+        </a>
+      </li>
+      <li data-q="148 排序链表 拆到一个，两两合并">
+        <a href="algorithm/148-%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A8.html">
+          <span class="no">148</span>
+          <span class="txt"><span class="name">排序链表</span><span class="tag">拆到一个，两两合并</span></span>
+        </a>
+      </li>
+      <li data-q="152 乘积最大子数组 最大最小一起记">
+        <a href="algorithm/152-%E4%B9%98%E7%A7%AF%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84.html">
+          <span class="no">152</span>
+          <span class="txt"><span class="name">乘积最大子数组</span><span class="tag">最大最小一起记</span></span>
+        </a>
+      </li>
+      <li data-q="153 寻找旋转排序数组中的最小值 跟右端比，断崖在哪就去哪">
+        <a href="algorithm/153-%E5%AF%BB%E6%89%BE%E6%97%8B%E8%BD%AC%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E6%9C%80%E5%B0%8F%E5%80%BC.html">
+          <span class="no">153</span>
+          <span class="txt"><span class="name">寻找旋转排序数组中的最小值</span><span class="tag">跟右端比，断崖在哪就去哪</span></span>
+        </a>
+      </li>
+      <li data-q="155 最小栈 旁边配个最小值栈">
+        <a href="algorithm/155-%E6%9C%80%E5%B0%8F%E6%A0%88.html">
+          <span class="no">155</span>
+          <span class="txt"><span class="name">最小栈</span><span class="tag">旁边配个最小值栈</span></span>
+        </a>
+      </li>
+      <li data-q="160 相交链表 走完换对方">
+        <a href="algorithm/160-%E7%9B%B8%E4%BA%A4%E9%93%BE%E8%A1%A8.html">
+          <span class="no">160</span>
+          <span class="txt"><span class="name">相交链表</span><span class="tag">走完换对方</span></span>
+        </a>
+      </li>
+      <li data-q="169 多数元素 不同就抵消，剩下的就是多数">
+        <a href="algorithm/169-%E5%A4%9A%E6%95%B0%E5%85%83%E7%B4%A0.html">
+          <span class="no">169</span>
+          <span class="txt"><span class="name">多数元素</span><span class="tag">不同就抵消，剩下的就是多数</span></span>
+        </a>
+      </li>
+      <li data-q="189 轮转数组 三次翻转">
+        <a href="algorithm/189-%E8%BD%AE%E8%BD%AC%E6%95%B0%E7%BB%84.html">
+          <span class="no">189</span>
+          <span class="txt"><span class="name">轮转数组</span><span class="tag">三次翻转</span></span>
+        </a>
+      </li>
+      <li data-q="198 打家劫舍 偷或不偷，两个取大">
+        <a href="algorithm/198-%E6%89%93%E5%AE%B6%E5%8A%AB%E8%88%8D.html">
+          <span class="no">198</span>
+          <span class="txt"><span class="name">打家劫舍</span><span class="tag">偷或不偷，两个取大</span></span>
+        </a>
+      </li>
+      <li data-q="199 二叉树的右视图 每层只留最右边">
+        <a href="algorithm/199-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%8F%B3%E8%A7%86%E5%9B%BE.html">
+          <span class="no">199</span>
+          <span class="txt"><span class="name">二叉树的右视图</span><span class="tag">每层只留最右边</span></span>
+        </a>
+      </li>
+      <li data-q="200 岛屿数量 见岛就数，数完就淹">
+        <a href="algorithm/200-%E5%B2%9B%E5%B1%BF%E6%95%B0%E9%87%8F.html">
+          <span class="no">200</span>
+          <span class="txt"><span class="name">岛屿数量</span><span class="tag">见岛就数，数完就淹</span></span>
+        </a>
+      </li>
+      <li data-q="207 课程表 入度减到 0 就进队">
+        <a href="algorithm/207-%E8%AF%BE%E7%A8%8B%E8%A1%A8.html">
+          <span class="no">207</span>
+          <span class="txt"><span class="name">课程表</span><span class="tag">入度减到 0 就进队</span></span>
+        </a>
+      </li>
+      <li data-q="208 实现 trie（前缀树） 一个字母一层，结尾打标记">
+        <a href="algorithm/208-%E5%AE%9E%E7%8E%B0Trie%E5%89%8D%E7%BC%80%E6%A0%91.html">
+          <span class="no">208</span>
+          <span class="txt"><span class="name">实现 Trie（前缀树）</span><span class="tag">一个字母一层，结尾打标记</span></span>
+        </a>
+      </li>
+      <li data-q="215 数组中的第 k 个最大元素 分三堆，只钻一堆">
+        <a href="algorithm/215-%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E7%AC%ACK%E4%B8%AA%E6%9C%80%E5%A4%A7%E5%85%83%E7%B4%A0.html">
+          <span class="no">215</span>
+          <span class="txt"><span class="name">数组中的第 K 个最大元素</span><span class="tag">分三堆，只钻一堆</span></span>
+        </a>
+      </li>
+      <li data-q="226 翻转二叉树 每个节点，换左右">
+        <a href="algorithm/226-%E7%BF%BB%E8%BD%AC%E4%BA%8C%E5%8F%89%E6%A0%91.html">
+          <span class="no">226</span>
+          <span class="txt"><span class="name">翻转二叉树</span><span class="tag">每个节点，换左右</span></span>
+        </a>
+      </li>
+      <li data-q="230 二叉搜索树中第 k 小的元素 一路往左压栈">
+        <a href="algorithm/230-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%AC%ACK%E5%B0%8F%E7%9A%84%E5%85%83%E7%B4%A0.html">
+          <span class="no">230</span>
+          <span class="txt"><span class="name">二叉搜索树中第 K 小的元素</span><span class="tag">一路往左压栈</span></span>
+        </a>
+      </li>
+      <li data-q="234 回文链表 找中点，反后半">
+        <a href="algorithm/234-%E5%9B%9E%E6%96%87%E9%93%BE%E8%A1%A8.html">
+          <span class="no">234</span>
+          <span class="txt"><span class="name">回文链表</span><span class="tag">找中点，反后半</span></span>
+        </a>
+      </li>
+      <li data-q="236 二叉树的最近公共祖先 左右都有就是我">
+        <a href="algorithm/236-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.html">
+          <span class="no">236</span>
+          <span class="txt"><span class="name">二叉树的最近公共祖先</span><span class="tag">左右都有就是我</span></span>
+        </a>
+      </li>
+      <li data-q="238 除了自身以外数组的乘积 左边乘积 × 右边乘积">
+        <a href="algorithm/238-%E9%99%A4%E4%BA%86%E8%87%AA%E8%BA%AB%E4%BB%A5%E5%A4%96%E6%95%B0%E7%BB%84%E7%9A%84%E4%B9%98%E7%A7%AF.html">
+          <span class="no">238</span>
+          <span class="txt"><span class="name">除了自身以外数组的乘积</span><span class="tag">左边乘积 × 右边乘积</span></span>
+        </a>
+      </li>
+      <li data-q="239 滑动窗口最大值 队列递减，队头就是最大值">
+        <a href="algorithm/239-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E6%9C%80%E5%A4%A7%E5%80%BC.html">
+          <span class="no">239</span>
+          <span class="txt"><span class="name">滑动窗口最大值</span><span class="tag">队列递减，队头就是最大值</span></span>
+        </a>
+      </li>
+      <li data-q="240 搜索二维矩阵 ii 右上角出发">
+        <a href="algorithm/240-%E6%90%9C%E7%B4%A2%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5II.html">
+          <span class="no">240</span>
+          <span class="txt"><span class="name">搜索二维矩阵 II</span><span class="tag">右上角出发</span></span>
+        </a>
+      </li>
+      <li data-q="279 完全平方数 动态规划：拆掉最后一块">
+        <a href="algorithm/279-%E5%AE%8C%E5%85%A8%E5%B9%B3%E6%96%B9%E6%95%B0.html">
+          <span class="no">279</span>
+          <span class="txt"><span class="name">完全平方数</span><span class="tag">动态规划：拆掉最后一块</span></span>
+        </a>
+      </li>
+      <li data-q="300 最长递增子序列 往前找更小的，接最长的那条">
+        <a href="algorithm/300-%E6%9C%80%E9%95%BF%E9%80%92%E5%A2%9E%E5%AD%90%E5%BA%8F%E5%88%97.html">
+          <span class="no">300</span>
+          <span class="txt"><span class="name">最长递增子序列</span><span class="tag">往前找更小的，接最长的那条</span></span>
+        </a>
+      </li>
+      <li data-q="322 零钱兑换 看最后一枚，取最少再加一">
+        <a href="algorithm/322-%E9%9B%B6%E9%92%B1%E5%85%91%E6%8D%A2.html">
+          <span class="no">322</span>
+          <span class="txt"><span class="name">零钱兑换</span><span class="tag">看最后一枚，取最少再加一</span></span>
+        </a>
+      </li>
+      <li data-q="347 前 k 个高频元素 次数当下标，从高桶往下拿">
+        <a href="algorithm/347-%E5%89%8DK%E4%B8%AA%E9%AB%98%E9%A2%91%E5%85%83%E7%B4%A0.html">
+          <span class="no">347</span>
+          <span class="txt"><span class="name">前 K 个高频元素</span><span class="tag">次数当下标，从高桶往下拿</span></span>
+        </a>
+      </li>
+      <li data-q="394 字符串解码 见 [ 先存档，见 ] 乘完接回去">
+        <a href="algorithm/394-%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%A7%A3%E7%A0%81.html">
+          <span class="no">394</span>
+          <span class="txt"><span class="name">字符串解码</span><span class="tag">见 [ 先存档，见 ] 乘完接回去</span></span>
+        </a>
+      </li>
+      <li data-q="416 分割等和子集 凑出一半，从右往左点亮">
+        <a href="algorithm/416-%E5%88%86%E5%89%B2%E7%AD%89%E5%92%8C%E5%AD%90%E9%9B%86.html">
+          <span class="no">416</span>
+          <span class="txt"><span class="name">分割等和子集</span><span class="tag">凑出一半，从右往左点亮</span></span>
+        </a>
+      </li>
+      <li data-q="437 路径总和 iii 前缀和相减">
+        <a href="algorithm/437-%E8%B7%AF%E5%BE%84%E6%80%BB%E5%92%8CIII.html">
+          <span class="no">437</span>
+          <span class="txt"><span class="name">路径总和 III</span><span class="tag">前缀和相减</span></span>
+        </a>
+      </li>
+      <li data-q="438 找到字符串中所有字母异位词 右边进一个，左边出一个">
+        <a href="algorithm/438-%E6%89%BE%E5%88%B0%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E6%89%80%E6%9C%89%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D.html">
+          <span class="no">438</span>
+          <span class="txt"><span class="name">找到字符串中所有字母异位词</span><span class="tag">右边进一个，左边出一个</span></span>
+        </a>
+      </li>
+      <li data-q="543 二叉树的直径 每个节点当拐点">
+        <a href="algorithm/543-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E7%9B%B4%E5%BE%84.html">
+          <span class="no">543</span>
+          <span class="txt"><span class="name">二叉树的直径</span><span class="tag">每个节点当拐点</span></span>
+        </a>
+      </li>
+      <li data-q="560 和为 k 的子数组 前缀和 + 哈希表">
+        <a href="algorithm/560-%E5%92%8C%E4%B8%BAK%E7%9A%84%E5%AD%90%E6%95%B0%E7%BB%84.html">
+          <span class="no">560</span>
+          <span class="txt"><span class="name">和为 K 的子数组</span><span class="tag">前缀和 + 哈希表</span></span>
+        </a>
+      </li>
+      <li data-q="739 每日温度 单调栈：来一个暖的，送走等它的">
+        <a href="algorithm/739-%E6%AF%8F%E6%97%A5%E6%B8%A9%E5%BA%A6.html">
+          <span class="no">739</span>
+          <span class="txt"><span class="name">每日温度</span><span class="tag">单调栈：来一个暖的，送走等它的</span></span>
+        </a>
+      </li>
+      <li data-q="763 划分字母区间 先记最后一次，走到边界就切">
+        <a href="algorithm/763-%E5%88%92%E5%88%86%E5%AD%97%E6%AF%8D%E5%8C%BA%E9%97%B4.html">
+          <span class="no">763</span>
+          <span class="txt"><span class="name">划分字母区间</span><span class="tag">先记最后一次，走到边界就切</span></span>
+        </a>
+      </li>
+      <li data-q="994 腐烂的橘子 烂的一起进队，一层一分钟">
+        <a href="algorithm/994-%E8%85%90%E7%83%82%E7%9A%84%E6%A9%98%E5%AD%90.html">
+          <span class="no">994</span>
+          <span class="txt"><span class="name">腐烂的橘子</span><span class="tag">烂的一起进队，一层一分钟</span></span>
+        </a>
+      </li>
+      <li data-q="1143 最长公共子序列 动态规划：一张表填到底">
+        <a href="algorithm/1143-%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E5%AD%90%E5%BA%8F%E5%88%97.html">
+          <span class="no">1143</span>
+          <span class="txt"><span class="name">最长公共子序列</span><span class="tag">动态规划：一张表填到底</span></span>
+        </a>
+      </li>
+      <li data-q="笔试 订单配送路径规划 回溯：一站一站往下试">
+        <a href="algorithm/%E7%AC%94%E8%AF%95-%E8%AE%A2%E5%8D%95%E9%85%8D%E9%80%81%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92.html">
+          <span class="no">笔试</span>
+          <span class="txt"><span class="name">订单配送路径规划</span><span class="tag">回溯：一站一站往下试</span></span>
+        </a>
+      </li>
+      <li data-q="笔试 订单配送路径规划 动态规划：送过谁、停在哪">
+        <a href="algorithm/%E7%AC%94%E8%AF%95-%E8%AE%A2%E5%8D%95%E9%85%8D%E9%80%81%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.html">
+          <span class="no">笔试</span>
+          <span class="txt"><span class="name">订单配送路径规划</span><span class="tag">动态规划：送过谁、停在哪</span></span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section id="frontend">
+    <header class="sec-head">
+      <h2>前端</h2>
+      <p>JavaScript 与 Vue 原理，共 7 个</p>
+    </header>
+    <ol class="list">
+      <li data-q="f01 promise 原理与手写 状态只变一次，then 永远返回新的 promise">
+        <a href="frontend/F01-Promise%E5%8E%9F%E7%90%86%E4%B8%8E%E6%89%8B%E5%86%99.html">
+          <span class="no">F01</span>
+          <span class="txt"><span class="name">Promise 原理与手写</span><span class="tag">状态只变一次，then 永远返回新的 Promise</span></span>
+        </a>
+      </li>
+      <li data-q="f02 原型链 读属性沿原型往上找，函数的 prototype 就是实例的原型">
+        <a href="frontend/F02-%E5%8E%9F%E5%9E%8B%E9%93%BE%E4%B8%8E%E6%89%8B%E5%86%99new%E5%92%8Cinstanceof.html">
+          <span class="no">F02</span>
+          <span class="txt"><span class="name">原型链</span><span class="tag">读属性沿原型往上找，函数的 prototype 就是实例的原型</span></span>
+        </a>
+      </li>
+      <li data-q="f03 vue 3 响应式原理 读的时候记下谁在读，写的时候叫它们重跑">
+        <a href="frontend/F03-Vue%E5%93%8D%E5%BA%94%E5%BC%8F%E5%8E%9F%E7%90%86%E4%B8%8E%E6%89%8B%E5%86%99reactive.html">
+          <span class="no">F03</span>
+          <span class="txt"><span class="name">Vue 3 响应式原理</span><span class="tag">读的时候记下谁在读，写的时候叫它们重跑</span></span>
+        </a>
+      </li>
+      <li data-q="f04 vue 3 生命周期 before 钩子马上调，after 钩子排队等子树">
+        <a href="frontend/F04-Vue%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E6%89%8B%E5%86%99%E9%92%A9%E5%AD%90.html">
+          <span class="no">F04</span>
+          <span class="txt"><span class="name">Vue 3 生命周期</span><span class="tag">before 钩子马上调，after 钩子排队等子树</span></span>
+        </a>
+      </li>
+      <li data-q="f05 vue 模板语法 模板只是写法，编译完都是 js">
+        <a href="frontend/F05-Vue%E6%A8%A1%E6%9D%BF%E8%AF%AD%E6%B3%95%E4%B8%8E%E6%89%8B%E5%86%99v-model.html">
+          <span class="no">F05</span>
+          <span class="txt"><span class="name">Vue 模板语法</span><span class="tag">模板只是写法，编译完都是 JS</span></span>
+        </a>
+      </li>
+      <li data-q="f06 前端路由 vue-router 原理与 nuxt 文件路由">
+        <a href="frontend/F06-%E5%89%8D%E7%AB%AF%E8%B7%AF%E7%94%B1vue-router%E4%B8%8ENuxt%E6%96%87%E4%BB%B6%E8%B7%AF%E7%94%B1.html">
+          <span class="no">F06</span>
+          <span class="txt"><span class="name">前端路由</span><span class="tag">vue-router 原理与 Nuxt 文件路由</span></span>
+        </a>
+      </li>
+      <li data-q="f07 虚拟 dom vue 与 react 的 diff 机制">
+        <a href="frontend/F07-%E8%99%9A%E6%8B%9FDOM%E4%B8%8EVue%E5%92%8CReact%E7%9A%84diff%E6%9C%BA%E5%88%B6.html">
+          <span class="no">F07</span>
+          <span class="txt"><span class="name">虚拟 DOM</span><span class="tag">Vue 与 React 的 diff 机制</span></span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section id="java">
+    <header class="sec-head">
+      <h2>Java 原理</h2>
+      <p>集合、并发与 JVM，共 9 个</p>
+    </header>
+    <ol class="list">
+      <li data-q="j01 hashmap 结构与 put 流程 扰动定位，判重覆盖，冲突尾插，过长变树">
+        <a href="java/J01-HashMap%E7%BB%93%E6%9E%84%E4%B8%8Eput%E6%B5%81%E7%A8%8B.html">
+          <span class="no">J01</span>
+          <span class="txt"><span class="name">HashMap 结构与 put 流程</span><span class="tag">扰动定位，判重覆盖，冲突尾插，过长变树</span></span>
+        </a>
+      </li>
+      <li data-q="j02 hashmap 扩容 容量是 2 的幂，超了就翻倍，看一位决定去留">
+        <a href="java/J02-HashMap%E6%89%A9%E5%AE%B9.html">
+          <span class="no">J02</span>
+          <span class="txt"><span class="name">HashMap 扩容</span><span class="tag">容量是 2 的幂，超了就翻倍，看一位决定去留</span></span>
+        </a>
+      </li>
+      <li data-q="j03 concurrenthashmap 分段锁 写按段加锁，读不加锁，size 先乐观再悲观">
+        <a href="java/J03-ConcurrentHashMap%E5%88%86%E6%AE%B5%E9%94%81JDK7.html">
+          <span class="no">J03</span>
+          <span class="txt"><span class="name">ConcurrentHashMap 分段锁</span><span class="tag">写按段加锁，读不加锁，size 先乐观再悲观</span></span>
+        </a>
+      </li>
+      <li data-q="j04 concurrenthashmap 的 put 与计数（jdk 8） 空桶 cas，非空锁头，计数分散，读不加锁">
+        <a href="java/J04-ConcurrentHashMap%E7%9A%84put%E4%B8%8E%E8%AE%A1%E6%95%B0JDK8.html">
+          <span class="no">J04</span>
+          <span class="txt"><span class="name">ConcurrentHashMap 的 put 与计数（JDK 8）</span><span class="tag">空桶 CAS，非空锁头，计数分散，读不加锁</span></span>
+        </a>
+      </li>
+      <li data-q="j09 线程的六种状态 start 才开线程，等锁 blocked，等人 waiting">
+        <a href="java/J09-%E7%BA%BF%E7%A8%8B%E7%9A%84%E5%85%AD%E7%A7%8D%E7%8A%B6%E6%80%81.html">
+          <span class="no">J09</span>
+          <span class="txt"><span class="name">线程的六种状态</span><span class="tag">start 才开线程，等锁 BLOCKED，等人 WAITING</span></span>
+        </a>
+      </li>
+      <li data-q="j10 wait-notify与生产者消费者 持锁才能 wait，条件写进 while">
+        <a href="java/J10-wait-notify%E4%B8%8E%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85.html">
+          <span class="no">J10</span>
+          <span class="txt"><span class="name">wait-notify与生产者消费者</span><span class="tag">持锁才能 wait，条件写进 while</span></span>
+        </a>
+      </li>
+      <li data-q="j31 jvm 运行时数据区 计数器记位置，栈帧管调用，堆里放对象，元空间放类">
+        <a href="java/J31-JVM%E8%BF%90%E8%A1%8C%E6%97%B6%E6%95%B0%E6%8D%AE%E5%8C%BA.html">
+          <span class="no">J31</span>
+          <span class="txt"><span class="name">JVM 运行时数据区</span><span class="tag">计数器记位置，栈帧管调用，堆里放对象，元空间放类</span></span>
+        </a>
+      </li>
+      <li data-q="j32 对象创建与内存布局 查类、分配、清零、写头、构造；头、数据、补齐到 8">
+        <a href="java/J32-%E5%AF%B9%E8%B1%A1%E5%88%9B%E5%BB%BA%E4%B8%8E%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80.html">
+          <span class="no">J32</span>
+          <span class="txt"><span class="name">对象创建与内存布局</span><span class="tag">查类、分配、清零、写头、构造；头、数据、补齐到 8</span></span>
+        </a>
+      </li>
+      <li data-q="j33 垃圾判定与四种引用 从根走得到就活；强不收，软看内存，弱见 gc，虚只报信">
+        <a href="java/J33-%E5%9E%83%E5%9C%BE%E5%88%A4%E5%AE%9A%E4%B8%8E%E5%9B%9B%E7%A7%8D%E5%BC%95%E7%94%A8.html">
+          <span class="no">J33</span>
+          <span class="txt"><span class="name">垃圾判定与四种引用</span><span class="tag">从根走得到就活；强不收，软看内存，弱见 GC，虚只报信</span></span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section id="java-bagu">
+    <header class="sec-head">
+      <h2>Java 八股</h2>
+      <p>数据库与 Java 基础，共 5 个</p>
+    </header>
+    <ol class="list">
+      <li data-q="b01 postgresql 与 mysql 的事务隔离级别 同名不同命">
+        <a href="java-bagu/B01-%E4%BA%8B%E5%8A%A1%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%EF%BC%9APostgreSQL%E4%B8%8EMySQL.html">
+          <span class="no">B01</span>
+          <span class="txt"><span class="name">PostgreSQL 与 MySQL 的事务隔离级别</span><span class="tag">同名不同命</span></span>
+        </a>
+      </li>
+      <li data-q="b02 一条 sql 在 mysql 里是怎么执行的 ">
+        <a href="java-bagu/B02-%E4%B8%80%E6%9D%A1SQL%E5%9C%A8MySQL%E9%87%8C%E6%98%AF%E6%80%8E%E4%B9%88%E6%89%A7%E8%A1%8C%E7%9A%84.html">
+          <span class="no">B02</span>
+          <span class="txt"><span class="name">一条 SQL 在 MySQL 里是怎么执行的</span></span>
+        </a>
+      </li>
+      <li data-q="b03 sql 常用语句：查询、join、union、排序分页、增删改 ">
+        <a href="java-bagu/B03-SQL%E5%B8%B8%E7%94%A8%E8%AF%AD%E5%8F%A5%EF%BC%9A%E6%9F%A5%E8%AF%A2%E3%80%81JOIN%E3%80%81UNION%E3%80%81%E6%8E%92%E5%BA%8F%E5%88%86%E9%A1%B5%E3%80%81%E5%A2%9E%E5%88%A0%E6%94%B9.html">
+          <span class="no">B03</span>
+          <span class="txt"><span class="name">SQL 常用语句：查询、JOIN、UNION、排序分页、增删改</span></span>
+        </a>
+      </li>
+      <li data-q="b04 java 8 的 stream、lambda 与函数式接口 ">
+        <a href="java-bagu/B04-Stream%E3%80%81Lambda%E4%B8%8E%E5%87%BD%E6%95%B0%E5%BC%8F%E6%8E%A5%E5%8F%A3.html">
+          <span class="no">B04</span>
+          <span class="txt"><span class="name">Java 8 的 Stream、Lambda 与函数式接口</span></span>
+        </a>
+      </li>
+      <li data-q="b05 索引：聚簇索引、回表、覆盖索引（mysql vs postgresql） ">
+        <a href="java-bagu/B05-%E7%B4%A2%E5%BC%95%EF%BC%9A%E8%81%9A%E7%B0%87%E7%B4%A2%E5%BC%95%E3%80%81%E5%9B%9E%E8%A1%A8%E3%80%81%E8%A6%86%E7%9B%96%E7%B4%A2%E5%BC%95%EF%BC%88MySQL%E4%B8%8EPostgreSQL%E5%AF%B9%E6%AF%94%EF%BC%89.html">
+          <span class="no">B05</span>
+          <span class="txt"><span class="name">索引：聚簇索引、回表、覆盖索引（MySQL vs PostgreSQL）</span></span>
+        </a>
+      </li>
+    </ol>
+  </section>
+  <p class="empty" id="empty">没有匹配的题目。换个关键词试试，比如题号或者「链表」。</p>
+</main>
+<footer>
+  <div class="wrap">源码在 <a href="https://github.com/moubing/study" style="text-decoration:underline">github.com/moubing/study</a></div>
+</footer>
+<script>
+const q = document.getElementById("q");
+const empty = document.getElementById("empty");
+q.addEventListener("input", () => {
+  const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  document.querySelectorAll("main section").forEach((sec) => {
+    let n = 0;
+    sec.querySelectorAll("li").forEach((li) => {
+      const hit = words.every((w) => li.dataset.q.includes(w));
+      li.hidden = !hit;
+      if (hit) n++;
+    });
+    sec.hidden = n === 0;
+    shown += n;
+  });
+  empty.classList.toggle("show", shown === 0);
+});
+</script>
+</body>
+</html>
