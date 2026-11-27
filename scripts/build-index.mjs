@@ -2,6 +2,7 @@
 //   1. 扫描各分类目录里的 .html，读取标题、一句话思路和片头关键词
 //   2. 套用 scripts/index.template.html 生成根目录 index.html
 //   3. 按页面实际用到的字，把 Maple Mono NF CN 子集化到 assets/fonts/（需要本机装了这个字体）
+//   4. 更新 README.md 里 <!-- catalog:start --> 和 <!-- catalog:end --> 之间的题目目录
 // 用法：cd scripts && npm i（只需一次）&& node build-index.mjs
 import { readdirSync, readFileSync, writeFileSync, statSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -15,7 +16,7 @@ const root = join(here, "..");
 const SECTIONS = [
   { dir: "algorithm", name: "算法", desc: "LeetCode Hot 100 和笔试题", c1: "#4aa8ff", c2: "#7af0ff" },
   { dir: "frontend", name: "前端", desc: "JavaScript 与 Vue 原理", c1: "#42d392", c2: "#c4f07a" },
-  { dir: "java", name: "Java 原理", desc: "集合、并发与 JVM", c1: "#ff6a3d", c2: "#ffd84d" },
+  { dir: "java", name: "Java 原理", desc: "集合、并发、JVM 与 Spring", c1: "#ff6a3d", c2: "#ffd84d" },
   { dir: "java-bagu", name: "Java 八股", desc: "数据库与 Java 基础", c1: "#8b7bff", c2: "#ff7ac6" },
 ];
 const DEFAULT_COLORS = { c1: "#c0c8e0", c2: "#ffffff" };
@@ -223,3 +224,32 @@ page = page.replaceAll("{{V}}", v);
 
 writeFileSync(join(root, "index.html"), page);
 console.log(`index.html 已生成：${sections.length} 个分类，${total} 个页面，${tagCounts.length} 个解法标签`);
+
+// README.md 里两个标记之间的题目目录也一起重新生成，标记外的内容不动
+const SITE = "https://moubing.github.io/study/";
+const README = join(root, "README.md");
+const MARK_A = "<!-- catalog:start -->", MARK_B = "<!-- catalog:end -->";
+const md = (s) => String(s).replace(/\|/g, "\\|").replace(/</g, "&lt;");
+if (existsSync(README)) {
+  const text = readFileSync(README, "utf8");
+  const a = text.indexOf(MARK_A), b = text.indexOf(MARK_B);
+  if (a < 0 || b < a) console.warn("README.md 里没找到目录标记，跳过");
+  else {
+    const catalog = [
+      `共 **${total}** 题，点题名直接在线播放。`,
+      "",
+      ...sections.map((s) => [
+        "<details>",
+        `<summary><b>${md(s.name)}</b> · ${s.items.length} 题${s.desc ? ` · ${md(s.desc)}` : ""}</summary>`,
+        "",
+        "| 题号 | 题目 | 一句话思路 |",
+        "| --: | --- | --- |",
+        ...s.items.map((it) => `| ${md(it.label)} | [${md(it.name)}](${SITE}${it.href}) | ${md(it.tagline)} |`),
+        "",
+        "</details>",
+      ].join("\n")),
+    ].join("\n");
+    const next = text.slice(0, a + MARK_A.length) + "\n" + catalog + "\n" + text.slice(b);
+    if (next !== text) { writeFileSync(README, next); console.log("README.md 目录已更新"); }
+  }
+}
