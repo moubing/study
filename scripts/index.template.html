@@ -1,593 +1,146 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>图解面试题</title>
-<meta name="description" content="算法、前端、Java 面试题的动画讲解，打开网页就能播放。">
+<meta name="description" content="{{TOTAL}} 段算法、前端、Java 面试题的动画讲解，打开网页就能播放。">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237af0ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Crect x='6' y='14' width='5' height='12' rx='1.5' fill='%23e8edf9'/%3E%3Crect x='21' y='8' width='5' height='18' rx='1.5' fill='%23e8edf9'/%3E%3Crect x='11' y='18' width='10' height='8' fill='url(%23g)'/%3E%3C/svg%3E">
 <!-- 本文件由 scripts/build-index.mjs 根据 scripts/index.template.html 生成，不要手改 -->
-<style>
-:root {
-  --paper: #f4efe3;
-  --paper-2: #ebe4d2;
-  --grid: rgba(40, 70, 120, .09);
-  --ink: #1b2233;
-  --ink-2: #3a4256;
-  --dim: #6d7486;
-  --line: #d6cdb8;
-  --hi: #ffd84d;
-  --accent: #f0643c;
-  --blue: #2c4f8f;
-  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --sans: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  --G: 44px;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 150px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
-
-/* ── 首屏：左边标题，右边是可以拖的「接雨水」 ── */
-.hero {
-  position: relative; overflow: hidden; border-bottom: 1.5px solid var(--ink);
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1.5px, transparent 1.5px),
-                    linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px);
-  background-size: var(--G) var(--G);
-}
-#pool { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
-.hero-in { position: relative; pointer-events: none; min-height: 560px; padding-top: 96px; padding-bottom: 64px; }
-.hero-in > * { max-width: 560px; }
-.hero-in a, .hero-in button { pointer-events: auto; }
-h1 { margin: 0; font: 900 clamp(52px, 7.2vw, 104px)/1.02 var(--serif); letter-spacing: .02em; }
-h1 .hl { background: linear-gradient(transparent 60%, var(--hi) 60%, var(--hi) 93%, transparent 93%); padding: 0 .05em; }
-.lead { margin: 24px 0 0; font-size: 19px; line-height: 1.75; color: var(--ink-2); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 32px; }
-.btn {
-  display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px;
-  border: 1.5px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--paper);
-  font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 4px 4px 0 var(--hi);
-  transition: transform .12s ease, box-shadow .12s ease;
-}
-.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--hi); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--hi); }
-.btn svg { flex: none; }
-#random .slot { display: inline-block; min-width: 8.5em; max-width: 13em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
-.resume { font-weight: 700; border-bottom: 1.5px solid var(--ink); line-height: 1.4; }
-.resume small { font-weight: 400; color: var(--dim); font-size: 14px; margin-right: 4px; }
-.resume:hover { color: var(--blue); border-color: var(--blue); }
-.progress-line { margin: 22px 0 0; font-size: 14px; color: var(--dim); }
-.progress-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.hint { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
-.hint a { color: var(--blue); border-bottom: 1px solid currentColor; }
-
-/* ── 工具栏 ── */
-.toolbar { position: sticky; top: 0; z-index: 5; background: rgba(244, 239, 227, .95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.toolbar .row1 { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 8px; }
-.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
-.tab {
-  position: relative; border: 0; background: none; cursor: pointer; padding: 8px 12px 10px;
-  font-weight: 700; font-size: 16px; color: var(--ink-2);
-}
-.tab span { margin-left: 6px; font-weight: 400; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.tab::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; background: var(--ink); transform: scaleX(0); transition: transform .18s ease-out; }
-.tab:hover { color: var(--ink); }
-.tab[aria-pressed="true"] { color: var(--ink); }
-.tab[aria-pressed="true"]::after { transform: scaleX(1); }
-.search { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.search .count { font-size: 13px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.search .box { position: relative; }
-.search input {
-  width: 300px; height: 40px; font: inherit; font-size: 15px; color: var(--ink);
-  background: #fffdf7; border: 1.5px solid var(--ink); border-radius: 3px; padding: 0 40px 0 12px;
-}
-.search input::placeholder { color: #9a9fae; }
-.search input::-webkit-search-cancel-button { display: none; }
-.search kbd {
-  position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
-  font: 12px/1 var(--sans); color: var(--dim); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 3px 6px; background: var(--paper);
-}
-.search input:focus + kbd, .search input:not(:placeholder-shown) + kbd { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
-.chips::-webkit-scrollbar { display: none; }
-.chips[hidden] { display: none; }
-.chip {
-  flex: none; border: 1.5px solid var(--line); background: transparent; border-radius: 999px;
-  padding: 3px 12px; font-size: 14px; cursor: pointer; color: var(--ink-2);
-}
-.chip span { margin-left: 5px; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
-.chip:hover { border-color: var(--ink); color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.chip[aria-pressed="true"] span { color: var(--hi); }
-
-/* ── 列表 ── */
-main { padding-bottom: 24px; }
-section { padding-top: 52px; }
-section[hidden], .list li[hidden] { display: none; }
-.sec-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
-.sec-head h2 { margin: 0; font: 900 36px/1.15 var(--serif); }
-.sec-desc { margin: 0; color: var(--dim); font-size: 14px; }
-.sec-progress { margin: 0 0 0 auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.sec-progress .bar { width: 120px; height: 6px; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; background: #fffdf7; }
-.sec-progress .bar i { display: block; height: 100%; width: 0; background: var(--hi); border-right: 1px solid var(--ink); transition: width .4s ease; }
-
-.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); column-gap: 40px; }
-.list li { position: relative; border-bottom: 1px solid var(--line); }
-.list a { display: grid; grid-template-columns: 52px 1fr; gap: 16px; padding: 16px 40px 15px 0; }
-.no {
-  position: relative; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 3px;
-  font-weight: 700; font-size: 15px; color: var(--ink); background: #fffdf7; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-  transition: background .15s ease, color .15s ease;
-}
-.list a:hover .no, .list a:focus-visible .no { background: var(--ink); color: var(--paper); }
-.txt { min-width: 0; }
-.name {
-  font-weight: 700; font-size: 17px; line-height: 1.45;
-  background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 90% / 0 40%;
-  transition: background-size .25s ease-out;
-}
-.list a:hover .name, .list a:focus-visible .name, li.picked .name { background-size: 100% 40%; }
-.tagline { display: block; color: var(--ink-2); font-size: 14px; margin-top: 3px; }
-.kw { display: flex; gap: 6px; margin-top: 8px; overflow: hidden; height: 22px; flex-wrap: wrap; }
-.kw span { font-size: 12px; line-height: 20px; padding: 0 7px; border: 1px solid var(--line); border-radius: 2px; color: var(--dim); white-space: nowrap; }
-mark { background: var(--hi); color: inherit; border-radius: 2px; padding: 0 1px; }
-
-/* 看过：题号框右上角打勾 */
-.seen {
-  position: absolute; right: 0; top: 24px; width: 28px; height: 28px; border-radius: 50%;
-  border: 1.5px solid var(--line); background: transparent; cursor: pointer; opacity: 0;
-  display: grid; place-items: center; transition: opacity .15s ease, border-color .15s ease;
-}
-.seen::before { content: ""; width: 10px; height: 5px; border: solid var(--dim); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-.list li:hover .seen, .seen:focus-visible { opacity: 1; }
-.seen:hover { border-color: var(--ink); }
-.list li.is-seen .seen { opacity: 1; background: var(--ink); border-color: var(--ink); }
-.list li.is-seen .seen::before { border-color: var(--hi); }
-.list li.is-seen .no { background: var(--hi); }
-.list li.is-seen a:hover .no { background: var(--ink); }
-li.just-seen .seen { animation: pop .35s ease-out; }
-@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
-
-/* 随机选中的那一题 */
-li.picked a:focus-visible { outline: none; }
-li.picked::before { content: ""; position: absolute; inset: 6px -12px; border: 2px solid var(--accent); border-radius: 4px; pointer-events: none; animation: ring 1.2s ease-out; }
-@keyframes ring { 0% { opacity: 0; transform: scale(1.06); } 25% { opacity: 1; transform: scale(1); } }
-
-.empty { padding: 64px 0 24px; color: var(--ink-2); }
-.empty[hidden] { display: none; }
-.empty button { border: 0; background: none; padding: 0; color: var(--blue); border-bottom: 1px solid currentColor; cursor: pointer; }
-
-footer { margin-top: 72px; border-top: 1.5px solid var(--ink); font-size: 14px; color: var(--dim); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; padding-bottom: 40px; }
-footer a { color: var(--ink); border-bottom: 1px solid currentColor; }
-footer button { border: 0; background: none; padding: 0; color: var(--dim); border-bottom: 1px solid currentColor; cursor: pointer; font-size: 14px; }
-
-@media (max-width: 959px) {
-  .hero .hero-in { min-height: 0; padding-top: 56px; padding-bottom: 300px; }
-}
-@media (max-width: 640px) {
-  .wrap { padding: 0 18px; }
-  .lead { font-size: 17px; }
-  .hero .hero-in { padding-top: 40px; }
-  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
-  .tab { flex: none; }
-  .search { margin-left: 0; width: 100%; }
-  .search .box { flex: 1; }
-  .search input { width: 100%; }
-  .search kbd { display: none; }
-  .list { grid-template-columns: 1fr; }
-  .seen { opacity: 1; }
-  .sec-progress { margin-left: 0; width: 100%; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -18px; padding-right: 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-}
-</style>
+<link rel="preload" href="assets/fonts/maple-800.woff2?v={{V}}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/maple-400.woff2?v={{V}}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/home.css?v={{V}}">
+<script>(function(d){d.className="js";try{if(sessionStorage.getItem("study:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" no-intro"}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
-<header class="hero">
-  <canvas id="pool" aria-hidden="true"></canvas>
-  <div class="wrap hero-in">
-    <h1>图解<span class="hl">面试题</span></h1>
-    <p class="lead">{{TOTAL}} 段动画讲解，打开网页就能播放。从算法题到 Java、前端原理，把代码每一步怎么跑的画给你看。</p>
-    <div class="actions">
-      <button type="button" class="btn" id="random">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="2.5"/><circle cx="6" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
-        <span class="slot">随机来一题</span>
-      </button>
-      <a class="resume" id="resume" href="#" hidden><small>接着看</small><span></span></a>
-    </div>
-    <p class="progress-line">已看 <b id="seen-total">0</b> / {{TOTAL}}，记录只保存在这台设备的浏览器里。</p>
-    <p class="hint">图中是第 42 题<a href="{{RAIN_HREF}}">接雨水</a>：拖动或点击柱子改高度，看水位怎么变。</p>
-  </div>
-</header>
+<a class="skip" href="#catalog">跳到题目列表</a>
+<div class="grain" aria-hidden="true"></div>
 
-<div class="toolbar">
-  <div class="wrap">
-    <div class="row1">
-      <div class="tabs" role="group" aria-label="分类">
-        {{TABS}}
-      </div>
-      <div class="search">
-        <span class="count" id="count" aria-live="polite"></span>
-        <label class="box">
-          <input id="q" type="search" placeholder="搜题号、题名或解法" autocomplete="off" aria-label="搜索题号、题名或解法">
-          <kbd>/</kbd>
-        </label>
-      </div>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="算法解法">
-        {{CHIPS}}
-    </div>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <span class="loader-code">trap(height)</span>
+    <span class="loader-num"><span id="loader-n">000</span><small>/ {{TOTAL}}</small></span>
+    <span class="loader-bar"><i id="loader-bar"></i></span>
   </div>
 </div>
 
-<main class="wrap">
-{{SECTIONS}}
-  <p class="empty" id="empty" hidden>没有匹配的题目。试试题号或者「链表」这样的关键词，或者 <button type="button" id="reset">清空筛选</button>。</p>
-</main>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span></div>
 
-<footer>
-  <div class="wrap">
-    <span>源码在 <a href="https://github.com/moubing/study">github.com/moubing/study</a></span>
-    <button type="button" id="clear-seen">清空看过记录</button>
+<header class="nav" id="nav">
+  <div class="nav-in glass">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7af0ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs><rect x="4" y="13" width="6" height="15" rx="2" fill="currentColor"/><rect x="22" y="5" width="6" height="23" rx="2" fill="currentColor"/><rect x="10" y="17" width="12" height="11" fill="url(#bg-g)"/></svg>
+      <span>图解面试题</span>
+    </a>
+    <nav class="nav-links" aria-label="分类">{{NAV_LINKS}}</nav>
+    <button type="button" class="nav-search" id="open-cmdk" aria-label="搜索题目">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜索</span><kbd>Ctrl K</kbd>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="aurora" id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <canvas id="pool" aria-label="第 42 题接雨水的互动演示：拖动柱子改高度"></canvas>
+
+  <div class="hero-in">
+    <h1 class="hero-title" aria-label="图解面试题">
+      <span class="line"><span class="w">图解</span></span>
+      <span class="line"><span class="w grad">面试题</span><span class="caret" aria-hidden="true"></span></span>
+    </h1>
+    <p class="hero-lead">
+      <span>// {{TOTAL}} 段动画讲解，打开网页就能播放</span>
+      <span>// 从算法题到 Java、前端原理，把代码每一步怎么跑的画给你看</span>
+    </p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary magnetic" id="random">
+        <span class="btn-bg" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        <span class="slot">随机来一题</span>
+      </button>
+      <a class="btn btn-ghost magnetic" href="#catalog">
+        <span>浏览全部</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </a>
+    </div>
+    <p class="hero-progress">
+      <a class="resume" id="resume" href="#" hidden><span class="resume-k">接着看</span><span class="resume-v"></span></a>
+      <span class="seen-count">已看 <b id="seen-total">0</b> / {{TOTAL}}</span>
+    </p>
+  </div>
+
+  <div class="pool-ui" id="pool-ui" aria-hidden="true">
+    <div class="pool-head">
+      <span class="pool-total">能接 <b id="pool-total">0</b> 格水</span>
+      <a class="pool-link" href="{{RAIN_HREF}}" tabindex="-1">42. 接雨水 ↗</a>
+    </div>
+    <pre class="pool-code glass" id="pool-code"></pre>
+  </div>
+
+  <a class="scroll-cue" href="#catalog" aria-label="滚动到题目列表"><span></span></a>
+</section>
+
+<section class="marquee" id="marquee" aria-hidden="true">
+  <div class="mq-row" data-speed="0.6"><div class="mq-track">{{MARQUEE_A}}</div></div>
+  <div class="mq-row" data-speed="-0.45"><div class="mq-track">{{MARQUEE_B}}</div></div>
+</section>
+
+<section class="catalog" id="catalog" aria-label="题目列表">
+  <div class="toolbar" id="toolbar">
+    <div class="toolbar-in glass">
+      <div class="tabs" id="tabs" role="group" aria-label="分类">
+        <span class="tab-ind" aria-hidden="true"></span>
+        {{TABS}}
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="筛选题号、题名或解法" autocomplete="off" aria-label="筛选题号、题名或解法">
+        <span class="count" id="count" aria-live="polite"></span>
+      </label>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="算法解法">{{CHIPS}}</div>
+
+  <main id="main">
+{{SECTIONS}}
+    <div class="empty" id="empty" hidden>
+      <p class="empty-code">filter(items) <span>=&gt;</span> []</p>
+      <p>没有匹配的题目。换个题号或者「链表」这样的关键词，或者 <button type="button" id="reset">清空筛选</button>。</p>
+    </div>
+  </main>
+</section>
+
+<footer class="footer">
+  <div class="footer-in">
+    <p class="footer-big"><span>把每一步</span><span class="grad">看清楚。</span></p>
+    <div class="footer-row">
+      <span>源码 <a href="https://github.com/moubing/study">github.com/moubing/study</a></span>
+      <span>字体 <a href="https://github.com/subframe7536/maple-font">Maple Mono</a></span>
+      <button type="button" id="clear-seen">清空看过记录</button>
+      <a href="#top" class="to-top">回到顶部 ↑</a>
+    </div>
   </div>
 </footer>
 
-<script>
-(() => {
-"use strict";
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk-backdrop" data-close></div>
+  <div class="cmdk-panel glass" role="dialog" aria-modal="true" aria-label="搜索题目">
+    <label class="cmdk-input">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="cmdk-q" type="text" placeholder="输入题号、题名或解法，回车打开" autocomplete="off" aria-label="搜索题目" aria-controls="cmdk-list">
+      <kbd>Esc</kbd>
+    </label>
+    <ul class="cmdk-list" id="cmdk-list" role="listbox"></ul>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
+  </div>
+</div>
 
-/* ───────────── 看过的记录 ───────────── */
-const KEY_SEEN = "study:seen", KEY_LAST = "study:last";
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let seen = load(KEY_SEEN, {});
-const items = $$(".list li");
-const byId = new Map(items.map((li) => [li.dataset.id, li]));
+<div class="wipe" id="wipe" aria-hidden="true"></div>
 
-function paintSeen() {
-  items.forEach((li) => {
-    const on = !!seen[li.dataset.id];
-    li.classList.toggle("is-seen", on);
-    const b = $(".seen", li);
-    b.setAttribute("aria-pressed", on);
-    b.title = on ? "取消看过" : "标记为看过";
-  });
-  $$("main section").forEach((sec) => {
-    const lis = $$("li", sec), n = lis.filter((li) => seen[li.dataset.id]).length;
-    $(".sec-progress i", sec).style.width = (n / lis.length * 100) + "%";
-    $(".sec-progress .num", sec).textContent = `已看 ${n} / ${lis.length}`;
-  });
-  $("#seen-total").textContent = items.filter((li) => seen[li.dataset.id]).length;
-  const last = byId.get(load(KEY_LAST, null));
-  const resume = $("#resume");
-  resume.hidden = !last;
-  if (last) {
-    resume.href = $("a", last).getAttribute("href");
-    $("span", resume).textContent = `${$(".no", last).textContent}. ${$(".name", last).dataset.text || $(".name", last).textContent}`;
-  }
-}
-function markOpened(li) {
-  seen[li.dataset.id] = Date.now();
-  save(KEY_SEEN, seen); save(KEY_LAST, li.dataset.id);
-}
-items.forEach((li) => {
-  const a = $("a", li);
-  const open = () => markOpened(li);
-  a.addEventListener("click", open);
-  a.addEventListener("auxclick", (e) => { if (e.button === 1) { open(); paintSeen(); } });
-  $(".seen", li).addEventListener("click", () => {
-    if (seen[li.dataset.id]) delete seen[li.dataset.id];
-    else {
-      seen[li.dataset.id] = Date.now();
-      li.classList.remove("just-seen"); void li.offsetWidth; li.classList.add("just-seen");
-    }
-    save(KEY_SEEN, seen); paintSeen();
-  });
-});
-$("#resume").addEventListener("click", () => { const li = byId.get(load(KEY_LAST, null)); if (li) markOpened(li); });
-$("#clear-seen").addEventListener("click", () => {
-  if (!confirm("清空这台设备上的看过记录？")) return;
-  seen = {}; save(KEY_SEEN, seen); localStorage.removeItem(KEY_LAST); paintSeen();
-});
-// 从题目页返回时（浏览器可能直接恢复页面），重新读一次记录
-addEventListener("pageshow", () => { seen = load(KEY_SEEN, {}); paintSeen(); });
-
-/* ───────────── 分类、解法、搜索 ───────────── */
-const state = { tab: "all", tag: null, q: "" };
-const params = new URLSearchParams(location.search);
-if (params.get("tab") && $(`.tab[data-tab="${CSS.escape(params.get("tab"))}"]`)) state.tab = params.get("tab");
-if (params.get("tag") && $(`.chip[data-tag="${CSS.escape(params.get("tag"))}"]`)) state.tag = params.get("tag");
-if (params.get("q")) state.q = params.get("q");
-const q = $("#q");
-q.value = state.q;
-
-// 保存原文，用来高亮搜索命中的字
-$$(".name, .tagline", $("main")).forEach((el) => { el.dataset.text = el.textContent; });
-const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function highlight(el, words) {
-  const text = el.dataset.text;
-  if (!words.length) { el.textContent = text; return; }
-  const lower = text.toLowerCase(), marks = new Array(text.length).fill(false);
-  words.forEach((w) => { let i = lower.indexOf(w); while (i >= 0) { marks.fill(true, i, i + w.length); i = lower.indexOf(w, i + w.length); } });
-  let html = "", open = false;
-  for (let i = 0; i < text.length; i++) {
-    if (marks[i] !== open) { html += marks[i] ? "<mark>" : "</mark>"; open = marks[i]; }
-    html += escHtml(text[i]);
-  }
-  el.innerHTML = html + (open ? "</mark>" : "");
-}
-
-function apply() {
-  const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  let shown = 0;
-  items.forEach((li) => {
-    const ok = (state.tab === "all" || li.dataset.sec === state.tab)
-      && (!state.tag || li.dataset.tags.split("|").includes(state.tag))
-      && words.every((w) => li.dataset.q.includes(w));
-    li.hidden = !ok;
-    if (ok) { shown++; $$(".name, .tagline", li).forEach((el) => highlight(el, words)); }
-  });
-  $$("main section").forEach((sec) => { sec.hidden = !$$("li", sec).some((li) => !li.hidden); });
-  $$(".tab").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === state.tab));
-  $$(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tag === state.tag));
-  $("#chips").hidden = !(state.tab === "all" || state.tab === "algorithm");
-  const filtered = state.tab !== "all" || state.tag || words.length;
-  $("#count").textContent = filtered ? `找到 ${shown} 个` : "";
-  $("#empty").hidden = shown > 0;
-
-  const p = new URLSearchParams();
-  if (state.tab !== "all") p.set("tab", state.tab);
-  if (state.tag) p.set("tag", state.tag);
-  if (state.q.trim()) p.set("q", state.q.trim());
-  const s = p.toString();
-  history.replaceState(null, "", s ? "?" + s : location.pathname);
-}
-function toList() {
-  const top = $(".toolbar").getBoundingClientRect().top;
-  if (top > 1) return; // 还没滚到列表，就不打扰
-  window.scrollTo({ top: $("main").offsetTop - $(".toolbar").offsetHeight - 8, behavior: reduce ? "auto" : "smooth" });
-}
-$$(".tab").forEach((b) => b.addEventListener("click", () => {
-  state.tab = b.dataset.tab;
-  if (state.tab !== "all" && state.tab !== "algorithm") state.tag = null;
-  apply(); toList();
-}));
-$$(".chip").forEach((b) => b.addEventListener("click", () => {
-  state.tag = state.tag === b.dataset.tag ? null : b.dataset.tag;
-  apply(); toList();
-}));
-q.addEventListener("input", () => { state.q = q.value; apply(); });
-$("#reset").addEventListener("click", () => { state.tab = "all"; state.tag = null; state.q = q.value = ""; apply(); });
-addEventListener("keydown", (e) => {
-  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-  if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus(); q.select(); }
-  else if (e.key === "Escape" && document.activeElement === q) { state.q = q.value = ""; apply(); q.blur(); }
-});
-
-/* ───────────── 随机来一题 ───────────── */
-const slot = $("#random .slot");
-let rolling = false;
-$("#random").addEventListener("click", () => {
-  if (rolling) return;
-  let pool = items.filter((li) => !li.hidden);
-  if (!pool.length) pool = items;
-  const fresh = pool.filter((li) => !seen[li.dataset.id]);
-  const pickFrom = fresh.length ? fresh : pool;
-  const pick = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-  const label = (li) => `${$(".no", li).textContent}. ${$(".name", li).dataset.text}`;
-  $$("li.picked").forEach((li) => li.classList.remove("picked"));
-
-  const land = () => {
-    slot.textContent = label(pick);
-    rolling = false;
-    pick.classList.add("picked");
-    pick.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    $("a", pick).focus({ preventScroll: true });
-    setTimeout(() => pick.classList.remove("picked"), 4000);
-    setTimeout(() => { slot.textContent = "再来一题"; }, 1600);
-  };
-  if (reduce) return land();
-  rolling = true;
-  // 像抽签一样先滚几轮题目名，越来越慢，最后停在选中的那题
-  let t = 0, delay = 40;
-  const spin = () => {
-    slot.textContent = label(pool[Math.floor(Math.random() * pool.length)]);
-    t += delay; delay *= 1.16;
-    if (t < 900) setTimeout(spin, delay); else land();
-  };
-  spin();
-});
-
-apply();
-paintSeen();
-
-/* ───────────── 首屏：接雨水 ───────────── */
-const cv = $("#pool"), ctx = cv.getContext("2d"), hero = $(".hero");
-const G = 44;
-const INK = "#1b2233", DIM = "#6d7486", ACCENT = "#f0643c", HI = "#ffd84d", WATER = "rgba(84, 146, 214, .55)", WATER_TOP = "#2f73bf";
-const EXAMPLE = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]; // LeetCode 42 的示例
-const EXTRA = [0, 2, 1, 3, 1, 0, 2, 1, 4, 0, 1, 2];
-let W = 0, H = 0, L = null, heights = [], shown = [], water = [], shownW = [], hover = -1, dragging = false;
-let introAt = 0, raf = 0, last = 0;
-
-function layout() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  W = hero.clientWidth; H = hero.clientHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const wr = $(".hero-in").getBoundingClientRect(), hr = hero.getBoundingClientRect();
-  const padL = parseFloat(getComputedStyle($(".hero-in")).paddingLeft);
-  const left = wr.left - hr.left + padL, right = wr.right - hr.left - padL;
-  const wide = W >= 960;
-  const x0 = wide ? left + 600 : left, x1 = right;
-  const colStart = Math.ceil(x0 / G) * G;
-  const n = Math.max(4, Math.floor((x1 - colStart) / G));
-  const baseY = (Math.floor(H / G) - 1) * G;
-  const topY = wide ? 2 * G : H - 280;
-  const rows = Math.max(3, Math.floor((baseY - topY) / G) - 1);
-  const scale = rows >= 8 ? 2 : 1;
-  const prev = heights;
-  if (!L || prev.length !== n || !L.user) {
-    const src = EXAMPLE.concat(EXTRA, EXTRA);
-    const off = n < EXAMPLE.length ? Math.floor((EXAMPLE.length - n) / 2) : 0;
-    heights = Array.from({ length: n }, (_, i) => Math.min(rows, src[i + off] * scale));
-    if (L && L.user) prev.forEach((h, i) => { if (i < n) heights[i] = Math.min(rows, h); });
-  }
-  L = { colStart, n, baseY, rows, user: L ? L.user : false };
-  if (shown.length !== n) { shown = heights.map((h, i) => shown[i] ?? 0); shownW = heights.map((_, i) => shownW[i] ?? 0); }
-  computeWater();
-}
-function computeWater() {
-  const n = heights.length, lm = [], rm = [];
-  for (let i = 0; i < n; i++) lm[i] = Math.max(heights[i], i ? lm[i - 1] : 0);
-  for (let i = n - 1; i >= 0; i--) rm[i] = Math.max(heights[i], i < n - 1 ? rm[i + 1] : 0);
-  water = heights.map((h, i) => Math.min(lm[i], rm[i]) - h);
-}
-const colAt = (x) => { const i = Math.floor((x - L.colStart) / G); return i >= 0 && i < L.n ? i : -1; };
-
-function draw(now) {
-  const dt = Math.min(64, now - (last || now)); last = now;
-  const k = reduce ? 1 : 1 - Math.exp(-dt / 70);
-  const since = now - introAt;
-  let moving = false;
-  for (let i = 0; i < L.n; i++) {
-    const barReady = reduce || since > i * 45;
-    const waterReady = reduce || since > L.n * 45 + 250 + i * 25;
-    const th = barReady ? heights[i] : 0, tw = waterReady ? water[i] : 0;
-    shown[i] += (th - shown[i]) * k; shownW[i] += (tw - shownW[i]) * k;
-    if (Math.abs(th - shown[i]) > 0.002 || Math.abs(tw - shownW[i]) > 0.002 || !barReady || !waterReady) moving = true;
-    else { shown[i] = th; shownW[i] = tw; }
-  }
-
-  ctx.clearRect(0, 0, W, H);
-  const { colStart, n, baseY, rows } = L;
-  const yOf = (h) => baseY - h * G;
-
-  // 鼠标所在的那一列
-  if (hover >= 0) {
-    ctx.fillStyle = "rgba(255, 216, 77, .32)";
-    ctx.fillRect(colStart + hover * G, yOf(rows), G, rows * G);
-  }
-  // 水
-  for (let i = 0; i < n; i++) {
-    if (shownW[i] < 0.01) continue;
-    const x = colStart + i * G, yTop = yOf(shown[i] + shownW[i]);
-    ctx.fillStyle = WATER;
-    ctx.fillRect(x, yTop, G, shownW[i] * G);
-    ctx.fillStyle = WATER_TOP;
-    ctx.fillRect(x, yTop, G, 2);
-  }
-  // 柱子
-  for (let i = 0; i < n; i++) {
-    if (shown[i] < 0.01) continue;
-    const x = colStart + i * G;
-    ctx.fillStyle = i === hover ? "#2c4f8f" : INK;
-    ctx.fillRect(x + 1, yOf(shown[i]), G - 2, shown[i] * G);
-  }
-  // 地面
-  ctx.fillStyle = INK;
-  ctx.fillRect(colStart - 8, baseY, n * G + 16, 2.5);
-
-  // 标题：一共能接多少水
-  const total = water.reduce((a, b) => a + b, 0);
-  const shownTotal = Math.round(shownW.reduce((a, b) => a + b, 0));
-  ctx.textBaseline = "alphabetic";
-  const titleFont = `900 26px ${getComputedStyle(document.body).getPropertyValue("--serif")}`;
-  ctx.font = titleFont;
-  const labelY = yOf(rows) - 16;
-  const title = `能接 ${moving ? shownTotal : total} 格水`;
-  const titleW = ctx.measureText(title).width;
-  ctx.font = `14px ${getComputedStyle(document.body).getPropertyValue("--sans")}`;
-  const sub = "每一列的水位 = min(左边最高, 右边最高)";
-  const subW = ctx.measureText(sub).width;
-  const oneLine = titleW + subW + 32 <= n * G;
-  ctx.fillStyle = DIM;
-  ctx.fillText(sub, oneLine ? colStart + n * G - subW : colStart, labelY);
-  ctx.fillStyle = INK;
-  ctx.font = titleFont;
-  ctx.fillText(title, colStart, oneLine ? labelY : labelY - 26);
-
-  // 悬停时标出左右最高的柱子，矮的那根就是短板
-  if (hover >= 0 && !moving) annotate(hover, yOf);
-
-  if (moving || dragging) raf = requestAnimationFrame(draw); else { raf = 0; last = 0; }
-}
-function annotate(i, yOf) {
-  const { colStart } = L;
-  let li = 0, ri = L.n - 1;
-  for (let j = 0; j <= i; j++) if (heights[j] >= heights[li]) li = j;
-  for (let j = L.n - 1; j >= i; j--) if (heights[j] >= heights[ri]) ri = j;
-  const cx = (j) => colStart + j * G + G / 2;
-  const sides = [[li, heights[li]], [ri, heights[ri]]];
-  const lowH = Math.min(heights[li], heights[ri]);
-  ctx.save();
-  ctx.lineWidth = 2;
-  sides.forEach(([j, h], s) => {
-    if (j === i) return;
-    const isLow = h === lowH;
-    ctx.strokeStyle = isLow ? ACCENT : DIM;
-    ctx.setLineDash(isLow ? [] : [5, 5]);
-    ctx.beginPath(); ctx.moveTo(cx(j), yOf(h)); ctx.lineTo(cx(i), yOf(h)); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = isLow ? ACCENT : DIM;
-    ctx.beginPath(); ctx.arc(cx(j), yOf(h), 4, 0, Math.PI * 2); ctx.fill();
-  });
-  // 这一列的说明
-  const w = water[i];
-  const msg = w > 0 ? `这一列接 ${w} 格` : (heights[i] >= lowH ? "自己就是最高，接不住" : "接不住");
-  ctx.font = `700 14px ${getComputedStyle(document.body).getPropertyValue("--sans")}`;
-  const tw = ctx.measureText(msg).width + 16, x = Math.min(Math.max(cx(i) - tw / 2, colStart), colStart + L.n * G - tw);
-  const y = yOf(Math.max(heights[i] + w, lowH)) - 38;
-  ctx.fillStyle = INK; ctx.fillRect(x, y, tw, 26);
-  ctx.fillStyle = "#f4efe3"; ctx.textBaseline = "middle"; ctx.fillText(msg, x + 8, y + 13);
-  ctx.restore();
-}
-const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-
-function setFrom(e) {
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const i = colAt(x);
-  if (i < 0) return;
-  const h = Math.max(0, Math.min(L.rows, Math.round((L.baseY - y) / G)));
-  if (heights[i] !== h) { heights[i] = h; L.user = true; computeWater(); }
-}
-function inRegion(e) {
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  return colAt(x) >= 0 && y > L.baseY - (L.rows + 1) * G && y < L.baseY + G;
-}
-hero.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("a, button") || !inRegion(e)) return;
-  dragging = true; cv.setPointerCapture?.(e.pointerId); setFrom(e); kick();
-});
-hero.addEventListener("pointermove", (e) => {
-  const r = cv.getBoundingClientRect();
-  const inside = inRegion(e);
-  const h = inside ? colAt(e.clientX - r.left) : -1;
-  hero.style.cursor = inside && !e.target.closest("a, button") ? "ns-resize" : "";
-  if (dragging) setFrom(e);
-  if (h !== hover || dragging) { hover = h; kick(); }
-});
-const stop = () => { if (dragging) { dragging = false; kick(); } };
-addEventListener("pointerup", stop);
-addEventListener("pointercancel", stop);
-hero.addEventListener("pointerleave", () => { if (!dragging && hover !== -1) { hover = -1; kick(); } });
-
-let rt = 0;
-new ResizeObserver(() => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { layout(); kick(); }); }).observe(hero);
-layout();
-introAt = performance.now();
-kick();
-})();
-</script>
+<script id="site-data" type="application/json">{{DATA}}</script>
+<script src="assets/home.js?v={{V}}" defer></script>
 </body>
 </html>

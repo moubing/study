@@ -1,0 +1,9 @@
+{
+  "name": "study-site-scripts",
+  "private": true,
+  "type": "module",
+  "description": "生成 GitHub Pages 首页用的脚本依赖",
+  "devDependencies": {
+    "subset-font": "^2.4.0"
+  }
+}
