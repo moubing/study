@@ -120,7 +120,7 @@ const cardHtml = (s, it) => {
   const q = [it.label, it.name, it.tagline, ...it.keywords, ...it.tags].join(" ").toLowerCase();
   const kw = it.keywords.slice(0, 3).map((k) => `<span>${esc(k)}</span>`).join("");
   return `<li class="card" data-id="${esc(it.id)}" data-sec="${esc(s.dir)}" data-tags="${esc(it.tags.join("|"))}" data-q="${esc(q)}">
-<a class="card-in" href="${it.href}">
+<a class="card-in" href="${it.href}" target="_blank" rel="noopener">
 <span class="card-spot" aria-hidden="true"></span>
 <span class="card-top"><span class="card-no">${esc(it.label)}</span><span class="card-go">${ARROW}</span></span>
 <span class="card-name">${esc(it.name)}</span>
@@ -154,7 +154,7 @@ ${s.items.map((it) => cardHtml(s, it)).join("\n")}
 
 // 跑马灯：上面一行放算法题，下面一行放其他分类，不够长就补算法题
 const mqItem = (it) =>
-  `<a class="mq-item" href="${it.href}" style="${colorVars(secOf[it.sec])}" tabindex="-1"><span class="mq-no">${esc(it.label)}</span>${esc(it.name)}</a><span class="mq-sep" aria-hidden="true">✦</span>`;
+  `<a class="mq-item" href="${it.href}" target="_blank" rel="noopener" style="${colorVars(secOf[it.sec])}" tabindex="-1"><span class="mq-no">${esc(it.label)}</span>${esc(it.name)}</a><span class="mq-sep" aria-hidden="true">✦</span>`;
 const algo = all.filter((it) => it.sec === "algorithm");
 const others = all.filter((it) => it.sec !== "algorithm");
 const half = Math.ceil(algo.length / 2);

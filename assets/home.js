@@ -73,42 +73,34 @@ $("#clear-seen").addEventListener("click", () => {
   paintSeen();
 });
 
-/* ════════════ 打开题目：圆形转场 ════════════ */
-const wipe = $("#wipe");
-let leaving = false;
-function openItem(id, x, y, ev) {
+/* ════════════ 打开题目：一律新标签页 ════════════ */
+// 链接本身带 target="_blank"，这里只负责记下“看过”
+function idOfLink(a) {
+  return a.closest(".card")?.dataset.id || a.dataset.id || DATA.items.find((it) => it.href === a.getAttribute("href"))?.id;
+}
+function onOpen(e) {
+  if (e.type === "auxclick" && e.button !== 1) return;
+  const a = e.target.closest("a.card-in, a.mq-item, a#resume, a.pool-link");
+  const id = a && idOfLink(a);
+  if (!id) return;
+  markOpened(id);
+  // 等新标签页打开后再刷新，避免卡片在点击瞬间跳动
+  setTimeout(paintSeen, 250);
+}
+document.addEventListener("click", onOpen);
+document.addEventListener("auxclick", onOpen);
+function openItem(id) {
   const it = ITEM.get(id);
   if (!it) return;
-  if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button > 0)) { markOpened(id); paintSeen(); return; }
-  ev?.preventDefault();
   markOpened(id);
-  if (reduce || leaving) { location.href = it.href; return; }
-  leaving = true;
-  const s = SEC[it.sec] || {};
-  wipe.style.setProperty("--x", `${x ?? innerWidth / 2}px`);
-  wipe.style.setProperty("--y", `${y ?? innerHeight / 2}px`);
-  wipe.style.setProperty("--c1", s.c1 || "#7af0ff");
-  wipe.style.setProperty("--c2", s.c2 || "#8b7bff");
-  wipe.classList.add("go");
-  setTimeout(() => { location.href = it.href; }, 620);
-}
-// 从题目页返回（浏览器可能直接恢复页面），收起转场并刷新记录
-addEventListener("pageshow", () => {
-  leaving = false;
-  wipe.classList.remove("go");
-  seen = load(KEY_SEEN, {});
+  window.open(it.href, "_blank", "noopener");
   paintSeen();
-});
-document.addEventListener("click", (e) => {
-  const a = e.target.closest("a.card-in, a.mq-item, a#resume");
-  if (!a) return;
-  const id = a.closest(".card")?.dataset.id || a.dataset.id || DATA.items.find((it) => it.href === a.getAttribute("href"))?.id;
-  if (id) openItem(id, e.clientX, e.clientY, e);
-});
-document.addEventListener("auxclick", (e) => {
-  const c = e.target.closest(".card");
-  if (c && e.button === 1) { markOpened(c.dataset.id); paintSeen(); }
-});
+}
+// 其他标签页改了记录、或者切回本页时，重新读一遍
+const resync = () => { seen = load(KEY_SEEN, {}); paintSeen(); };
+addEventListener("storage", (e) => { if (e.key === KEY_SEEN || e.key === KEY_LAST || e.key === null) resync(); });
+addEventListener("pageshow", resync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) resync(); });
 
 /* ════════════ 页内锚点平滑滚动 ════════════ */
 function scrollToEl(el, offset = 0) {
@@ -200,6 +192,96 @@ function marqueeFrame(dt) {
 }
 addEventListener("resize", () => rows.forEach((r) => { r.w = 0; }));
 
+/* ════════════ 主题：跟随系统 / 浅色 / 深色 ════════════ */
+const KEY_THEME = "study:theme";
+const sysLight = matchMedia("(prefers-color-scheme: light)");
+// 画布用的颜色，CSS 变量管不到 canvas，所以单独列一份
+const PALETTE = {
+  dark: {
+    ink: "232, 237, 249", beam: "122, 240, 255", drop: "160, 230, 255", splash: "180, 240, 255",
+    water: [[0, "rgba(122, 240, 255, .78)"], [0.45, "rgba(74, 168, 255, .55)"], [1, "rgba(139, 123, 255, .38)"]],
+    surf: "rgba(210, 250, 255, .95)", glow: "rgba(122, 240, 255, .9)",
+    barTop: "rgba(232, 237, 249, .30)", barBot: "rgba(232, 237, 249, .06)", barStroke: "rgba(232, 237, 249, .28)", hi: "rgba(255, 255, 255, .55)",
+    hoverFill: "rgba(122, 240, 255, .18)", hoverStroke: "rgba(122, 240, 255, .8)",
+    label: "rgba(147, 160, 191, .55)", low: "#ff6a3d", tipBg: "rgba(16, 23, 43, .9)", tipOn: "#7af0ff", tipOff: "#e8edf9",
+    meta: "#0b1020",
+  },
+  light: {
+    ink: "15, 22, 41", beam: "8, 145, 178", drop: "37, 99, 235", splash: "37, 99, 235",
+    water: [[0, "rgba(34, 211, 238, .62)"], [0.45, "rgba(59, 130, 246, .45)"], [1, "rgba(124, 58, 237, .32)"]],
+    surf: "rgba(8, 145, 178, .95)", glow: "rgba(8, 145, 178, .4)",
+    barTop: "rgba(255, 255, 255, .98)", barBot: "rgba(255, 255, 255, .6)", barStroke: "rgba(15, 22, 41, .2)", hi: "rgba(255, 255, 255, 1)",
+    hoverFill: "rgba(8, 145, 178, .1)", hoverStroke: "rgba(8, 145, 178, .75)",
+    label: "rgba(77, 88, 115, .75)", low: "#ea580c", tipBg: "rgba(255, 255, 255, .96)", tipOn: "#0e7490", tipOff: "#0f1629",
+    meta: "#f2f4f9",
+  },
+};
+const resolvedTheme = () => root.getAttribute("data-theme") === "light" ? "light" : "dark";
+let P = PALETTE[resolvedTheme()];
+const themeEl = $("#theme"), themeTip = $("#theme-tip");
+let themeMode = (() => { try { const m = localStorage.getItem(KEY_THEME); return m === "light" || m === "dark" ? m : "system"; } catch { return "system"; } })();
+const onThemeChange = [];
+function paintThemeUI() {
+  themeEl.dataset.mode = themeMode;
+  $$("button", themeEl).forEach((b) => b.setAttribute("aria-checked", b.dataset.mode === themeMode));
+  const r = resolvedTheme() === "light" ? "浅色" : "深色";
+  themeTip.textContent = themeMode === "system" ? `跟随系统 · 当前${r}` : r;
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = PALETTE[resolvedTheme()].meta;
+}
+function setResolved(next, from) {
+  if (resolvedTheme() === next) return;
+  const swap = () => {
+    root.setAttribute("data-theme", next);
+    P = PALETTE[next];
+    onThemeChange.forEach((f) => f());
+    paintThemeUI();
+  };
+  if (from && document.startViewTransition && !reduce && !document.hidden) {
+    // 从按钮位置画圆扩散
+    const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty("--tx", x + "px");
+    root.style.setProperty("--ty", y + "px");
+    root.style.setProperty("--tr", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+    const vt = document.startViewTransition(swap);
+    // 动画被中止（比如页面切到后台）时，颜色照样会切过去，忽略报错即可
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {});
+  } else if (!reduce) {
+    root.classList.add("theme-fade");
+    swap();
+    setTimeout(() => root.classList.remove("theme-fade"), 450);
+  } else swap();
+}
+function applyThemeMode(mode, from) {
+  themeMode = mode;
+  try { mode === "system" ? localStorage.removeItem(KEY_THEME) : localStorage.setItem(KEY_THEME, mode); } catch {}
+  setResolved(mode === "system" ? (sysLight.matches ? "light" : "dark") : mode, from);
+  paintThemeUI();
+}
+themeEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-mode]");
+  if (b && b.dataset.mode !== themeMode) applyThemeMode(b.dataset.mode, b);
+});
+// 单选组的方向键
+themeEl.addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const modes = ["system", "light", "dark"];
+  const next = modes[(modes.indexOf(themeMode) + (e.key === "ArrowRight" ? 1 : 2)) % 3];
+  const b = $(`button[data-mode="${next}"]`, themeEl);
+  applyThemeMode(next, b);
+  b.focus();
+  e.preventDefault();
+});
+sysLight.addEventListener("change", () => { if (themeMode === "system") { setResolved(sysLight.matches ? "light" : "dark"); paintThemeUI(); } });
+// 其他标签页改了主题，这边也跟着变
+addEventListener("storage", (e) => {
+  if (e.key !== KEY_THEME && e.key !== null) return;
+  const m = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "system";
+  if (m !== themeMode) applyThemeMode(m);
+});
+paintThemeUI();
+
 /* ════════════ 首屏：接雨水 ════════════ */
 const Pool = (() => {
   const cv = $("#pool"), ctx = cv.getContext("2d");
@@ -255,16 +337,18 @@ const Pool = (() => {
     ui.style.setProperty("--px", colStart + "px");
     ui.style.setProperty("--py", uiTop + "px");
     ui.style.setProperty("--pw", n * G + "px");
-    waterGrad = ctx.createLinearGradient(0, baseY - rowsMax * G, 0, baseY);
-    waterGrad.addColorStop(0, "rgba(122, 240, 255, .78)");
-    waterGrad.addColorStop(0.45, "rgba(74, 168, 255, .55)");
-    waterGrad.addColorStop(1, "rgba(139, 123, 255, .38)");
-    barGrad = ctx.createLinearGradient(0, baseY - rowsMax * G, 0, baseY);
-    barGrad.addColorStop(0, "rgba(232, 237, 249, .30)");
-    barGrad.addColorStop(1, "rgba(232, 237, 249, .06)");
+    makeGrads();
     setCode(hover);
     if (reduce) draw();
   }
+  function makeGrads() {
+    waterGrad = ctx.createLinearGradient(0, baseY - rowsMax * G, 0, baseY);
+    P.water.forEach(([o, c]) => waterGrad.addColorStop(o, c));
+    barGrad = ctx.createLinearGradient(0, baseY - rowsMax * G, 0, baseY);
+    barGrad.addColorStop(0, P.barTop);
+    barGrad.addColorStop(1, P.barBot);
+  }
+  onThemeChange.push(() => { makeGrads(); draw(); kick(); });
   const yOf = (h) => baseY - h * G;
   const colAt = (x) => { const i = Math.floor((x - colStart) / G); return i >= 0 && i < n ? i : -1; };
   function inRegion(e) {
@@ -360,8 +444,8 @@ const Pool = (() => {
     if (hover >= 0) {
       const x = colStart + hover * G;
       const g = ctx.createLinearGradient(0, yOf(rowsMax + 1), 0, baseY);
-      g.addColorStop(0, "rgba(122, 240, 255, 0)");
-      g.addColorStop(1, "rgba(122, 240, 255, .13)");
+      g.addColorStop(0, `rgba(${P.beam}, 0)`);
+      g.addColorStop(1, `rgba(${P.beam}, .13)`);
       ctx.fillStyle = g;
       ctx.fillRect(x, yOf(rowsMax + 1), G, (rowsMax + 1) * G);
     }
@@ -369,8 +453,8 @@ const Pool = (() => {
     ctx.lineCap = "round";
     drops.forEach((d) => {
       const g = ctx.createLinearGradient(d.x, d.y - d.vy * 2.4, d.x, d.y);
-      g.addColorStop(0, "rgba(122, 240, 255, 0)");
-      g.addColorStop(1, "rgba(160, 230, 255, .45)");
+      g.addColorStop(0, `rgba(${P.drop}, 0)`);
+      g.addColorStop(1, `rgba(${P.drop}, .45)`);
       ctx.strokeStyle = g; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(d.x, d.y - d.vy * 2.4); ctx.lineTo(d.x, d.y); ctx.stroke();
     });
@@ -387,8 +471,8 @@ const Pool = (() => {
       ctx.fill();
     }
     ctx.save();
-    ctx.shadowColor = "rgba(122, 240, 255, .9)"; ctx.shadowBlur = 14;
-    ctx.strokeStyle = "rgba(210, 250, 255, .95)"; ctx.lineWidth = 2;
+    ctx.shadowColor = P.glow; ctx.shadowBlur = 14;
+    ctx.strokeStyle = P.surf; ctx.lineWidth = 2;
     for (let i = 0; i < n; i++) {
       if (shownW[i] < 0.01) continue;
       const x0 = colStart + i * G;
@@ -404,27 +488,27 @@ const Pool = (() => {
       ctx.beginPath();
       ctx.roundRect ? ctx.roundRect(x, top, w, h, [8, 8, 2, 2]) : ctx.rect(x, top, w, h);
       ctx.fillStyle = barGrad; ctx.fill();
-      if (i === hover) { ctx.fillStyle = "rgba(122, 240, 255, .18)"; ctx.fill(); }
-      ctx.strokeStyle = i === hover ? "rgba(122, 240, 255, .8)" : "rgba(232, 237, 249, .28)";
+      if (i === hover) { ctx.fillStyle = P.hoverFill; ctx.fill(); }
+      ctx.strokeStyle = i === hover ? P.hoverStroke : P.barStroke;
       ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "rgba(255, 255, 255, .55)";
+      ctx.fillStyle = P.hi;
       ctx.fillRect(x + 8, top + 1, w - 16, 1.5);
     }
     // 水花
     splashes.forEach((s) => {
-      ctx.fillStyle = s.c ? `rgba(180, 240, 255, ${s.life * 0.8})` : `rgba(232, 237, 249, ${s.life * 0.5})`;
+      ctx.fillStyle = s.c ? `rgba(${P.splash}, ${s.life * 0.8})` : `rgba(${P.ink}, ${s.life * 0.5})`;
       ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
     });
     // 地面
     const gl = ctx.createLinearGradient(colStart - 30, 0, colStart + n * G + 30, 0);
-    gl.addColorStop(0, "rgba(232, 237, 249, 0)");
-    gl.addColorStop(0.1, "rgba(232, 237, 249, .5)");
-    gl.addColorStop(0.9, "rgba(232, 237, 249, .5)");
-    gl.addColorStop(1, "rgba(232, 237, 249, 0)");
+    gl.addColorStop(0, `rgba(${P.ink}, 0)`);
+    gl.addColorStop(0.1, `rgba(${P.ink}, .5)`);
+    gl.addColorStop(0.9, `rgba(${P.ink}, .5)`);
+    gl.addColorStop(1, `rgba(${P.ink}, 0)`);
     ctx.fillStyle = gl;
     ctx.fillRect(colStart - 30, baseY, n * G + 60, 1.5);
     // 刻度：列号
-    ctx.fillStyle = "rgba(147, 160, 191, .55)";
+    ctx.fillStyle = P.label;
     ctx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     for (let i = 0; i < n; i++) ctx.fillText(i, colStart + i * G + G / 2, baseY + 10);
@@ -445,13 +529,13 @@ const Pool = (() => {
     [[li, heights[li]], [ri, heights[ri]]].forEach(([j, h]) => {
       if (j === i) return;
       const isLow = h === low;
-      ctx.strokeStyle = isLow ? "#ff6a3d" : "rgba(232, 237, 249, .45)";
+      ctx.strokeStyle = isLow ? P.low : `rgba(${P.ink}, .45)`;
       ctx.lineWidth = isLow ? 2 : 1.5;
       ctx.setLineDash(isLow ? [] : [4, 6]);
-      if (isLow) { ctx.shadowColor = "#ff6a3d"; ctx.shadowBlur = 12; }
+      if (isLow) { ctx.shadowColor = P.low; ctx.shadowBlur = 12; }
       ctx.beginPath(); ctx.moveTo(cx(j), yOf(h)); ctx.lineTo(cx(i), yOf(h)); ctx.stroke();
       ctx.shadowBlur = 0; ctx.setLineDash([]);
-      ctx.fillStyle = isLow ? "#ff6a3d" : "rgba(232, 237, 249, .6)";
+      ctx.fillStyle = isLow ? P.low : `rgba(${P.ink}, .6)`;
       ctx.beginPath(); ctx.arc(cx(j), yOf(h), isLow ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
     });
     const w = water[i];
@@ -460,11 +544,11 @@ const Pool = (() => {
     const tw = ctx.measureText(msg).width + 22;
     const x = clamp(cx(i) - tw / 2, colStart, colStart + n * G - tw);
     const y = yOf(Math.max(heights[i] + w, low)) - 44;
-    ctx.fillStyle = "rgba(16, 23, 43, .9)";
-    ctx.strokeStyle = w > 0 ? "rgba(122, 240, 255, .6)" : "rgba(232, 237, 249, .25)";
+    ctx.fillStyle = P.tipBg;
+    ctx.strokeStyle = w > 0 ? P.hoverStroke : `rgba(${P.ink}, .25)`;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, tw, 28, 14) : ctx.rect(x, y, tw, 28); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = w > 0 ? "#7af0ff" : "#e8edf9";
+    ctx.fillStyle = w > 0 ? P.tipOn : P.tipOff;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(msg, x + tw / 2, y + 14.5);
     ctx.restore();
@@ -767,11 +851,11 @@ function cmdkClose() {
   document.body.style.overflow = "";
   lastFocus?.focus?.({ preventScroll: true });
 }
-function cmdkGo(i, ev) {
+function cmdkGo(i) {
   const it = cItems[i];
   if (!it) return;
-  const el = $(`#cmdk-${i}`), r = el?.getBoundingClientRect();
-  openItem(it.id, r ? r.left + 40 : undefined, r ? r.top + r.height / 2 : undefined, ev);
+  cmdkClose();
+  openItem(it.id);
 }
 cq.addEventListener("input", cmdkRender);
 cq.addEventListener("keydown", (e) => {
@@ -781,7 +865,7 @@ cq.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); cmdkClose(); }
 });
 clist.addEventListener("pointermove", (e) => { const li = e.target.closest(".cmdk-item"); if (li && +li.dataset.i !== cSel) cmdkSelect(+li.dataset.i); });
-clist.addEventListener("click", (e) => { const li = e.target.closest(".cmdk-item"); if (li) cmdkGo(+li.dataset.i, e); });
+clist.addEventListener("click", (e) => { const li = e.target.closest(".cmdk-item"); if (li) cmdkGo(+li.dataset.i); });
 cmdk.addEventListener("click", (e) => { if (e.target.hasAttribute("data-close")) cmdkClose(); });
 $("#open-cmdk").addEventListener("click", cmdkOpen);
 addEventListener("keydown", (e) => {

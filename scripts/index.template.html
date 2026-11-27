@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/maple-800.woff2?v={{V}}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/maple-400.woff2?v={{V}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/home.css?v={{V}}">
-<script>(function(d){d.className="js";try{if(sessionStorage.getItem("study:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" no-intro"}catch(e){}})(document.documentElement)</script>
+<script>(function(d){var c="js",m;try{if(sessionStorage.getItem("study:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)c+=" no-intro";m=localStorage.getItem("study:theme")}catch(e){}d.className=c;d.setAttribute("data-theme",m==="light"||m==="dark"?m:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#catalog">跳到题目列表</a>
@@ -38,6 +38,13 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <span>搜索</span><kbd>Ctrl K</kbd>
     </button>
+    <div class="theme" id="theme" role="radiogroup" aria-label="主题" data-mode="system">
+      <span class="theme-ind" aria-hidden="true"></span>
+      <button type="button" role="radio" data-mode="system" aria-checked="true" aria-label="跟随系统" title="跟随系统"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      <button type="button" role="radio" data-mode="light" aria-checked="false" aria-label="浅色" title="浅色"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" role="radio" data-mode="dark" aria-checked="false" aria-label="深色" title="深色"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <span class="theme-tip" id="theme-tip" aria-hidden="true"></span>
+    </div>
   </div>
 </header>
 
@@ -67,7 +74,7 @@
       </a>
     </div>
     <p class="hero-progress">
-      <a class="resume" id="resume" href="#" hidden><span class="resume-k">接着看</span><span class="resume-v"></span></a>
+      <a class="resume" id="resume" href="#" target="_blank" rel="noopener" hidden><span class="resume-k">接着看</span><span class="resume-v"></span></a>
       <span class="seen-count">已看 <b id="seen-total">0</b> / {{TOTAL}}</span>
     </p>
   </div>
@@ -75,7 +82,7 @@
   <div class="pool-ui" id="pool-ui" aria-hidden="true">
     <div class="pool-head">
       <span class="pool-total">能接 <b id="pool-total">0</b> 格水</span>
-      <a class="pool-link" href="{{RAIN_HREF}}" tabindex="-1">42. 接雨水 ↗</a>
+      <a class="pool-link" href="{{RAIN_HREF}}" target="_blank" rel="noopener" tabindex="-1">42. 接雨水 ↗</a>
     </div>
     <pre class="pool-code glass" id="pool-code"></pre>
   </div>
@@ -117,8 +124,8 @@
   <div class="footer-in">
     <p class="footer-big"><span>把每一步</span><span class="grad">看清楚。</span></p>
     <div class="footer-row">
-      <span>源码 <a href="https://github.com/moubing/study">github.com/moubing/study</a></span>
-      <span>字体 <a href="https://github.com/subframe7536/maple-font">Maple Mono</a></span>
+      <span>源码 <a href="https://github.com/moubing/study" target="_blank" rel="noopener">github.com/moubing/study</a></span>
+      <span>字体 <a href="https://github.com/subframe7536/maple-font" target="_blank" rel="noopener">Maple Mono</a></span>
       <button type="button" id="clear-seen">清空看过记录</button>
       <a href="#top" class="to-top">回到顶部 ↑</a>
     </div>
@@ -137,8 +144,6 @@
     <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
   </div>
 </div>
-
-<div class="wipe" id="wipe" aria-hidden="true"></div>
 
 <script id="site-data" type="application/json">{{DATA}}</script>
 <script src="assets/home.js?v={{V}}" defer></script>
