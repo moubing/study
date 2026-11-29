@@ -17,7 +17,7 @@
 ## 题目目录
 
 <!-- catalog:start -->
-共 **111** 题，点题名直接在线播放。
+共 **142** 题，点题名直接在线播放。
 
 <details>
 <summary><b>算法</b> · 89 题 · LeetCode Hot 100 和笔试题</summary>
@@ -130,7 +130,7 @@
 
 </details>
 <details>
-<summary><b>Java 原理</b> · 10 题 · 集合、并发、JVM 与 Spring</summary>
+<summary><b>Java 原理</b> · 40 题 · 集合、并发、JVM 与 Spring</summary>
 
 | 题号 | 题目 | 一句话思路 |
 | --: | --- | --- |
@@ -138,16 +138,46 @@
 | J02 | [HashMap 扩容](https://moubing.github.io/study/java/J02-HashMap%E6%89%A9%E5%AE%B9.html) | 容量是 2 的幂，超了就翻倍，看一位决定去留 |
 | J03 | [ConcurrentHashMap 分段锁](https://moubing.github.io/study/java/J03-ConcurrentHashMap%E5%88%86%E6%AE%B5%E9%94%81JDK7.html) | 写按段加锁，读不加锁，size 先乐观再悲观 |
 | J04 | [ConcurrentHashMap 的 put 与计数（JDK 8）](https://moubing.github.io/study/java/J04-ConcurrentHashMap%E7%9A%84put%E4%B8%8E%E8%AE%A1%E6%95%B0JDK8.html) | 空桶 CAS，非空锁头，计数分散，读不加锁 |
+| J06 | [ArrayList 扩容与 fail-fast](https://moubing.github.io/study/java/J06-ArrayList%E6%89%A9%E5%AE%B9%E4%B8%8Efail-fast.html) | 满了 1.5 倍搬家，对不上账就快速失败 |
 | J09 | [线程的六种状态](https://moubing.github.io/study/java/J09-%E7%BA%BF%E7%A8%8B%E7%9A%84%E5%85%AD%E7%A7%8D%E7%8A%B6%E6%80%81.html) | start 才开线程，等锁 BLOCKED，等人 WAITING |
 | J10 | [wait-notify与生产者消费者](https://moubing.github.io/study/java/J10-wait-notify%E4%B8%8E%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85.html) | 持锁才能 wait，条件写进 while |
+| J11 | [JMM内存模型](https://moubing.github.io/study/java/J11-JMM%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B.html) | 每个线程看的是自己的副本 |
+| J12 | [volatile与DCL单例](https://moubing.github.io/study/java/J12-volatile%E4%B8%8EDCL%E5%8D%95%E4%BE%8B.html) | 管可见、管顺序，不管原子 |
+| J14 | [synchronized与Monitor](https://moubing.github.io/study/java/J14-synchronized%E4%B8%8EMonitor.html) | 锁挂在对象上，Monitor 来记账 |
+| J15 | [synchronized锁升级](https://moubing.github.io/study/java/J15-synchronized%E9%94%81%E5%8D%87%E7%BA%A7.html) | 一个线程偏向，错开轻量，同时抢重量 |
+| J16 | [CAS与ABA](https://moubing.github.io/study/java/J16-CAS%E4%B8%8EABA.html) | 比较并交换，失败就重来 |
+| J18 | [AQS核心原理](https://moubing.github.io/study/java/J18-AQS%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86.html) | 一个 state 记资源，一条队列管排队 |
+| J19 | [ReentrantLock公平与非公平](https://moubing.github.io/study/java/J19-ReentrantLock%E5%85%AC%E5%B9%B3%E4%B8%8E%E9%9D%9E%E5%85%AC%E5%B9%B3.html) | 非公平先抢再排队，公平先看有没有人排 |
+| J24 | [线程池七参数与执行流程](https://moubing.github.io/study/java/J24-%E7%BA%BF%E7%A8%8B%E6%B1%A0%E4%B8%83%E5%8F%82%E6%95%B0%E4%B8%8E%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B.html) | 先核心，再排队，再加线程，最后拒绝 |
+| J27 | [ThreadLocal与内存泄漏](https://moubing.github.io/study/java/J27-ThreadLocal%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F.html) | 值挂在线程上，key 弱 value 强，用完 remove |
 | J31 | [JVM 运行时数据区](https://moubing.github.io/study/java/J31-JVM%E8%BF%90%E8%A1%8C%E6%97%B6%E6%95%B0%E6%8D%AE%E5%8C%BA.html) | 计数器记位置，栈帧管调用，堆里放对象，元空间放类 |
 | J32 | [对象创建与内存布局](https://moubing.github.io/study/java/J32-%E5%AF%B9%E8%B1%A1%E5%88%9B%E5%BB%BA%E4%B8%8E%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80.html) | 查类、分配、清零、写头、构造；头、数据、补齐到 8 |
 | J33 | [垃圾判定与四种引用](https://moubing.github.io/study/java/J33-%E5%9E%83%E5%9C%BE%E5%88%A4%E5%AE%9A%E4%B8%8E%E5%9B%9B%E7%A7%8D%E5%BC%95%E7%94%A8.html) | 从根走得到就活；强不收，软看内存，弱见 GC，虚只报信 |
+| J34 | [垃圾回收算法](https://moubing.github.io/study/java/J34-%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6%E7%AE%97%E6%B3%95.html) | 清除、复制、整理：活对象搬不搬，往哪搬 |
+| J35 | [分代与对象晋升](https://moubing.github.io/study/java/J35-%E5%88%86%E4%BB%A3%E4%B8%8E%E5%AF%B9%E8%B1%A1%E6%99%8B%E5%8D%87.html) | Eden 出生，Survivor 熬年龄；熬够了、挤不下、太大了，就进老年代 |
+| J38 | [G1收集器](https://moubing.github.io/study/java/J38-G1%E6%94%B6%E9%9B%86%E5%99%A8.html) | 切成 Region，记下谁指向我，挑最划算的先收 |
+| J40 | [类加载过程](https://moubing.github.io/study/java/J40-%E7%B1%BB%E5%8A%A0%E8%BD%BD%E8%BF%87%E7%A8%8B.html) | 加载、验证、准备、解析、初始化；准备给零值，初始化跑 clinit |
+| J41 | [双亲委派与打破](https://moubing.github.io/study/java/J41-%E5%8F%8C%E4%BA%B2%E5%A7%94%E6%B4%BE%E4%B8%8E%E6%89%93%E7%A0%B4.html) | 先问父亲，找不到才自己来 |
+| J44 | [String 不可变与常量池](https://moubing.github.io/study/java/J44-String%E4%B8%8D%E5%8F%AF%E5%8F%98%E4%B8%8E%E5%B8%B8%E9%87%8F%E6%B1%A0.html) | 不给你改的机会，同样的内容只留一份 |
+| J46 | [equals 与 hashCode 及包装类缓存](https://moubing.github.io/study/java/J46-equals%E4%B8%8EhashCode%E5%8F%8A%E5%8C%85%E8%A3%85%E7%B1%BB%E7%BC%93%E5%AD%98.html) | hashCode 找桶，equals 认人 |
+| J48 | [JDK 动态代理](https://moubing.github.io/study/java/J48-JDK%E5%8A%A8%E6%80%81%E4%BB%A3%E7%90%86.html) | 运行时写一个类，每个方法都转给 handler |
+| J54 | [Bean 生命周期](https://moubing.github.io/study/java/J54-Bean%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F.html) | 实例化、填属性、初始化，后置处理器前后各插一手 |
+| J55 | [三级缓存与循环依赖](https://moubing.github.io/study/java/J55-%E4%B8%89%E7%BA%A7%E7%BC%93%E5%AD%98%E4%B8%8E%E5%BE%AA%E7%8E%AF%E4%BE%9D%E8%B5%96.html) | 先交出半成品，再补全 |
+| J57 | [AOP 原理与通知链](https://moubing.github.io/study/java/J57-AOP%E5%8E%9F%E7%90%86%E4%B8%8E%E9%80%9A%E7%9F%A5%E9%93%BE.html) | BPP after 换成代理，调用沿着拦截器链一层层 proceed |
+| J58 | [Spring 事务原理](https://moubing.github.io/study/java/J58-Spring%E4%BA%8B%E5%8A%A1%E5%8E%9F%E7%90%86.html) | 代理套模板，ThreadLocal 传连接 |
+| J59 | [事务传播行为](https://moubing.github.io/study/java/J59-%E4%BA%8B%E5%8A%A1%E4%BC%A0%E6%92%AD%E8%A1%8C%E4%B8%BA.html) | 加入、挂起、保存点 |
+| J60 | [事务失效场景](https://moubing.github.io/study/java/J60-%E4%BA%8B%E5%8A%A1%E5%A4%B1%E6%95%88%E5%9C%BA%E6%99%AF.html) | 五道关断了一道，事务就失效 |
+| J61 | [SpringMVC 请求流程](https://moubing.github.io/study/java/J61-SpringMVC%E8%AF%B7%E6%B1%82%E6%B5%81%E7%A8%8B.html) | 一个线程走到底，doDispatch 分四步 |
 | J62 | [SpringBoot 自动配置](https://moubing.github.io/study/java/J62-SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE.html) | 按清单拿候选，按条件做决定 |
+| J64 | [B+树索引](https://moubing.github.io/study/java/J64-B%2B%E6%A0%91%E7%B4%A2%E5%BC%95.html) | 一页一个节点，又矮又胖 |
+| J65 | [聚簇索引、回表与覆盖索引](https://moubing.github.io/study/java/J65-%E8%81%9A%E7%B0%87%E7%B4%A2%E5%BC%95%E5%9B%9E%E8%A1%A8%E4%B8%8E%E8%A6%86%E7%9B%96%E7%B4%A2%E5%BC%95.html) | 二级索引找主键，聚簇索引找整行 |
+| J66 | [联合索引与索引失效](https://moubing.github.io/study/java/J66-%E8%81%94%E5%90%88%E7%B4%A2%E5%BC%95%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%A4%B1%E6%95%88.html) | 从最左列开始，连续等值才能一路用下去 |
+| J67 | [事务隔离与MVCC](https://moubing.github.io/study/java/J67-%E4%BA%8B%E5%8A%A1%E9%9A%94%E7%A6%BB%E4%B8%8EMVCC.html) | 每行一条版本链，每次读拿一张 ReadView |
+| J74 | [缓存穿透击穿雪崩](https://moubing.github.io/study/java/J74-%E7%BC%93%E5%AD%98%E7%A9%BF%E9%80%8F%E5%87%BB%E7%A9%BF%E9%9B%AA%E5%B4%A9.html) | 挡在门外，只放一个，错开时间 |
 
 </details>
 <details>
-<summary><b>Java 八股</b> · 5 题 · 数据库与 Java 基础</summary>
+<summary><b>Java 八股</b> · 6 题 · 数据库与 Java 基础</summary>
 
 | 题号 | 题目 | 一句话思路 |
 | --: | --- | --- |
@@ -156,6 +186,7 @@
 | B03 | [SQL 常用语句：查询、JOIN、UNION、排序分页、增删改](https://moubing.github.io/study/java-bagu/B03-SQL%E5%B8%B8%E7%94%A8%E8%AF%AD%E5%8F%A5%EF%BC%9A%E6%9F%A5%E8%AF%A2%E3%80%81JOIN%E3%80%81UNION%E3%80%81%E6%8E%92%E5%BA%8F%E5%88%86%E9%A1%B5%E3%80%81%E5%A2%9E%E5%88%A0%E6%94%B9.html) |  |
 | B04 | [Java 8 的 Stream、Lambda 与函数式接口](https://moubing.github.io/study/java-bagu/B04-Stream%E3%80%81Lambda%E4%B8%8E%E5%87%BD%E6%95%B0%E5%BC%8F%E6%8E%A5%E5%8F%A3.html) |  |
 | B05 | [索引：聚簇索引、回表、覆盖索引（MySQL vs PostgreSQL）](https://moubing.github.io/study/java-bagu/B05-%E7%B4%A2%E5%BC%95%EF%BC%9A%E8%81%9A%E7%B0%87%E7%B4%A2%E5%BC%95%E3%80%81%E5%9B%9E%E8%A1%A8%E3%80%81%E8%A6%86%E7%9B%96%E7%B4%A2%E5%BC%95%EF%BC%88MySQL%E4%B8%8EPostgreSQL%E5%AF%B9%E6%AF%94%EF%BC%89.html) |  |
+| B06 | [MyBatis 与 MyBatis-Plus 怎么用](https://moubing.github.io/study/java-bagu/B06-MyBatis%E4%B8%8EMyBatis-Plus%E6%80%8E%E4%B9%88%E7%94%A8.html) |  |
 
 </details>
 <!-- catalog:end -->
